@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+
+  <!--
+    ======================================================
+    ملف الموقع الرئيسي - بث مباشر من طائرة DJI Mini 3
+    النسخة 3 — تصميم عصري بسيط وقابل للتوسع على جميع الأجهزة
+    ======================================================
+  -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DronDjiJJ.cloud — Live</title>
+
+  <!-- مكتبة HLS.js لتشغيل البث المباشر داخل المتصفح -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
+
+  <style>
+
+    /* ============================================================
+       متغيرات التصميم — مكان واحد للتحكم بكل الألوان والقياسات
+       ============================================================ */
+    :root {
+      --bg:          #08080c;
+      --surface:     #0e0e14;
+      --surface2:    #14141c;
+      --surface3:    #1a1a24;
+      --border:      rgba(255,255,255,0.07);
+      --border2:     rgba(255,255,255,0.12);
+      --accent:      #4f7cff;
+      --accent-glow: rgba(79,124,255,0.18);
+      --accent-dim:  rgba(79,124,255,0.08);
+      --red:         #ff4f4f;
+      --red-dim:     rgba(255,79,79,0.1);
+      --green:       #22c77a;
+      --green-dim:   rgba(34,199,122,0.1);
+      --yellow:      #f5a623;
+      --yellow-dim:  rgba(245,166,35,0.1);
+      --purple:      #9b6dff;
+      --purple-dim:  rgba(155,109,255,0.1);
+      --text:        #f0f0f8;
+      --text-2:      #9898b0;
+      --text-3:      #55556a;
+      --radius-sm:   6px;
+      --radius:      10px;
+      --radius-lg:   16px;
+      --radius-xl:   22px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.5);
+      --font:        'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --transition:  0.18s ease;
+    }
+
+    *, *::before, *::after {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,124,255,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 80% 90%, rgba(155,109,255,0.04) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============================================================
+       شاشة تسجيل الدخول
+       ============================================================ */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #loginScreen.fade-out {
+      opacity: 0;
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-xl);
+      padding: 44px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.03);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 220px; height: 120px;
+      background: radial-gradient(ellipse, rgba(79,124,255,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .login-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .login-icon {
+      width: 56px; height: 56px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(79,124,255,0.3);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .login-head h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .login-head p {
+      font-size: .82rem;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-wrap label {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: .02em;
+    }
+
+    .input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-row .i-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-3);
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .input-row input {
+      width: 100%;
+      padding: 11px 42px 11px 40px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: .9rem;
+      font-family: var(--font);
+      letter-spacing: 2px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .input-row input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .input-row input::placeholder { letter-spacing: 0; color: var(--text-3); }
+
+    .btn-eye {
+      position: absolute;
+      right: 11px;
+      background: none;
+      border: none;
+      color: var(--text-3);
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      border-radius: 5px;
+      transition: color var(--transition);
+    }
+
+    .btn-eye:hover { color: var(--text); }
+
+    .err-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--red-dim);
+      border: 1px solid rgba(255,79,79,0.2);
+      border-radius: var(--radius);
+      padding: 9px 13px;
+      font-size: .8rem;
+      color: #ff9090;
+    }
+
+    .err-row.show { display: flex; }
+
+    .btn-login {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font);
+      letter-spacing: .01em;
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 16px rgba(79,124,255,0.35);
+    }
+
+    .btn-login:hover  { background: #3a68f0; box-shadow: 0 6px 20px rgba(79,124,255,0.45); }
+    .btn-login:active { transform: scale(0.985); }
+
+    .login-foot {
+      text-align: center;
+      font-size: .72rem;
+      color: var(--text-3);
+    }
+
+    /* ============================================================
+       هيكل التطبيق الرئيسي
+       ============================================================ */
+    #appShell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #appShell.visible { opacity: 1; }
+
+    /* ============================================================
+       الشريط العلوي
+       ============================================================ */
+    .topbar {
+      height: 54px;
+      background: rgba(14,14,20,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: .95rem;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .logo-icon {
+      width: 30px; height: 30px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(79,124,255,0.25);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stream-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .75rem;
+      color: var(--text-3);
+    }
+
+    .sdot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-3);
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .sdot.live        { background: var(--red);    animation: pulse 1.4s infinite; }
+    .sdot.connecting  { background: var(--yellow); animation: pulse 0.9s infinite; }
+    .sdot.ok          { background: var(--green); }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+    .rbadge {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .rbadge.viewer { background: var(--accent-dim); color: #8aaeff; border: 1px solid rgba(79,124,255,0.2); }
+    .rbadge.it     { background: var(--green-dim);  color: #6adba2; border: 1px solid rgba(34,199,122,0.2); }
+    .rbadge.master { background: var(--purple-dim); color: #c0a0ff; border: 1px solid rgba(155,109,255,0.2); }
+
+    .btn-out {
+      background: none;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text-3);
+      font-size: .75rem;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: color var(--transition), border-color var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-out:hover { color: var(--red); border-color: rgba(255,79,79,0.4); }
+
+    /* ============================================================
+       تخطيط الصفحة
+       ============================================================ */
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       قسم الفيديو
+       ============================================================ */
+    .video-col {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .video-wrap {
+      position: relative;
+      background: #000;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    video {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .no-feed {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(ellipse at center, #0d0d14 60%, #060609 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    .no-feed.gone { opacity: 0; pointer-events: none; }
+
+    .nf-ring {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid rgba(79,124,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .nf-title { font-size: 1.05rem; font-weight: 600; }
+    .nf-sub   { font-size: .8rem; color: var(--text-2); text-align: center; line-height: 1.6; max-width: 220px; }
+
+    .live-tag {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: var(--red);
+      color: #fff;
+      font-size: .65rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      padding: 4px 10px;
+      border-radius: 5px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-tag.show { display: flex; }
+
+    .live-dot-anim {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      animation: pulse 1s infinite;
+    }
+
+    .stream-timer {
+      position: absolute;
+      top: 12px; right: 12px;
+      font-size: .7rem;
+      font-family: monospace;
+      color: rgba(255,255,255,0.6);
+      display: none;
+      background: rgba(0,0,0,0.4);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .vcbar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 36px 12px 11px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+      display: none;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .video-wrap:hover .vcbar { display: flex; }
+
+    .vcb {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition);
+      flex-shrink: 0;
+    }
+
+    .vcb:hover { background: rgba(255,255,255,0.22); }
+    .vc-gap { flex: 1; }
+
+    .vc-time {
+      font-size: .7rem;
+      font-family: monospace;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .stream-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .url-pill {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: .75rem;
+      font-family: monospace;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .url-pill.has-url { color: #8aaeff; }
+
+    .btn-copy {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: .75rem;
+      cursor: pointer;
+      color: var(--text-3);
+      font-family: var(--font);
+      white-space: nowrap;
+      transition: color var(--transition), border-color var(--transition);
+    }
+
+    .btn-copy:hover { color: var(--accent); border-color: rgba(79,124,255,0.3); }
+
+    /* ============================================================
+       الشريط الجانبي
+       ============================================================ */
+    .sidebar {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .stabs::-webkit-scrollbar { display: none; }
+
+    .stab {
+      flex: 1;
+      padding: 12px 6px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-3);
+      font-size: .75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--transition), border-color var(--transition);
+      font-family: var(--font);
+      min-width: max-content;
+    }
+
+    .stab.on { color: var(--accent); border-bottom-color: var(--accent); }
+    .stab:hover:not(.on) { color: var(--text-2); }
+
+    .spanel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+      overscroll-behavior: contain;
+    }
+
+    .spanel.on { display: flex; }
+
+    .sec-label {
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    /* ============================================================
+       مكونات النموذج
+       ============================================================ */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .field input,
+    .field select {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 8px 11px;
+      font-size: .82rem;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .field input::placeholder { color: var(--text-3); }
+    .field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2355556a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+    .hint { font-size: .71rem; color: var(--text-3); line-height: 1.5; }
+    .hr   { height: 1px; background: var(--border); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: var(--font);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(79,124,255,0.3); }
+    .btn-primary:hover { background: #3a68f0; box-shadow: 0 4px 14px rgba(79,124,255,0.4); }
+
+    .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,79,79,0.2); }
+    .btn-danger:hover { background: rgba(255,79,79,0.18); }
+
+    .btn-ghost { background: var(--surface2); color: var(--text-2); border: 1px solid var(--border2); }
+    .btn-ghost:hover { border-color: rgba(79,124,255,0.3); color: var(--accent); }
+
+    .btn-sm { padding: 6px 11px; font-size: .75rem; border-radius: var(--radius-sm); }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { flex: 1; }
+
+    /* ============================================================
+       بطاقة المعلومات
+       ============================================================ */
+    .info-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: .78rem;
+    }
+
+    .info-row-label { color: var(--text-3); flex-shrink: 0; }
+    .info-val { font-weight: 600; color: var(--text); text-align: right; }
+    .info-val.ok   { color: var(--green); }
+    .info-val.err  { color: var(--red); }
+    .info-val.warn { color: var(--yellow); }
+
+    /* ============================================================
+       شبكة الإحصاء
+       ============================================================ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .sbox {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sbox.full { grid-column: 1 / -1; }
+    .sbox-label { font-size: .62rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+    .sbox-val   { font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
+    .sbox-sub   { font-size: .62rem; color: var(--text-3); }
+
+    .prog { height: 3px; background: var(--border2); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+    .prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 1.2s ease; width: 0%; }
+
+    /* ============================================================
+       قسم المستخدمين
+       ============================================================ */
+    .user-cards { display: flex; flex-direction: column; gap: 8px; }
+
+    .user-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
+    }
+
+    .uavatar {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .uavatar.master { background: var(--purple-dim); color: #c0a0ff; }
+    .uavatar.it     { background: var(--green-dim);  color: #6adba2; }
+    .uavatar.viewer { background: var(--accent-dim); color: #8aaeff; }
+
+    .uinfo { flex: 1; min-width: 0; }
+    .uname { font-size: .84rem; font-weight: 600; }
+    .urole { font-size: .7rem; color: var(--text-3); }
+
+    .upass { display: flex; gap: 6px; align-items: center; }
+
+    .upass input {
+      width: 110px;
+      padding: 6px 9px;
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: .75rem;
+      font-family: var(--font);
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .upass input:focus { border-color: var(--accent); }
+
+    /* ============================================================
+       تنبيه
+       ============================================================ */
+    .alert {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: .78rem;
+      line-height: 1.5;
+    }
+
+    .alert.info { background: var(--accent-dim); border: 1px solid rgba(79,124,255,0.18); color: #8aaeff; }
+    .alert.ok   { background: var(--green-dim);  border: 1px solid rgba(34,199,122,0.2);  color: #6adba2; }
+    .alert.warn { background: var(--yellow-dim); border: 1px solid rgba(245,166,35,0.2);  color: #f8c56d; }
+    .alert.err  { background: var(--red-dim);    border: 1px solid rgba(255,79,79,0.2);   color: #ff9090; }
+
+    /* ============================================================
+       سجل الأحداث
+       ============================================================ */
+    .log-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: .7rem;
+      font-family: monospace;
+      color: var(--text-3);
+      line-height: 1.65;
+      overscroll-behavior: contain;
+    }
+
+    /* ============================================================
+       Toast
+       ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      left: 20px;
+      max-width: 300px;
+      margin: 0 auto;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 10px 15px;
+      font-size: .82rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 9000;
+      box-shadow: var(--shadow);
+      transform: translateY(72px);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), opacity 0.3s ease;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.ok  { border-color: rgba(34,199,122,0.4); color: #6adba2; }
+    .toast.bad { border-color: rgba(255,79,79,0.4);  color: #ff9090; }
+
+    /* ============================================================
+       فئات مساعدة
+       ============================================================ */
+    .hidden       { display: none !important; }
+    .disabled     { opacity: .35; pointer-events: none; }
+    .it-only, .master-only { display: none; }
+
+    /* ============================================================
+       زر الجوال
+       ============================================================ */
+    .mob-toggle {
+      display: none;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text-2);
+      width: 32px; height: 32px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mob-sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 150;
+      backdrop-filter: blur(2px);
+    }
+
+    .mob-sidebar-backdrop.show { display: block; }
+
+    /* ============================================================
+       تصميم متجاوب
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: visible; }
+      .video-col { padding: 12px; }
+      .sidebar { border-left: none; border-top: 1px solid var(--border); max-height: 55vh; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 0 12px; gap: 8px; }
+      .logo span.logo-name { display: none; }
+      .stream-status span { display: none; }
+      .rbadge { display: none; }
+      .mob-toggle { display: flex; }
+      .layout { grid-template-columns: 1fr; overflow: visible; }
+      .sidebar {
+        position: fixed;
+        top: 54px; right: 0; bottom: 0;
+        width: 88vw; max-width: 320px;
+        z-index: 160;
+        border-left: 1px solid var(--border2);
+        border-top: none;
+        max-height: none;
+        transform: translateX(110%);
+        transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .video-col { padding: 10px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .user-card { flex-wrap: wrap; }
+      .upass { width: 100%; }
+      .upass input { flex: 1; width: auto; }
+      .stream-bar { display: none; }
+      .toast { right: 12px; left: 12px; bottom: 16px; max-width: none; }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .topbar { height: 46px; }
+      .video-col { padding: 8px; }
+      .video-wrap { max-height: calc(100vh - 70px); }
+    }
+
+    :fullscreen video,
+    :-webkit-full-screen video { width: 100%; height: 100%; object-fit: contain; }
+
+    .spanel, .log-box { -webkit-overflow-scrolling: touch; }
+    .vcbar, .stabs, .topbar-right { user-select: none; }
+
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-head">
+        <div class="login-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>DronDjiJJ.cloud</h1>
+          <p>Live aerial feed — enter passcode to access</p>
+        </div>
+      </div>
+
+      <div class="field-wrap">
+        <label for="passInput">Access Passcode</label>
+        <div class="input-row">
+          <svg class="i-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+          <input type="password" id="passInput" placeholder="••••••••"
+                 autocomplete="off" spellcheck="false"
+                 onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="btn-eye" onclick="togglePassVis()" type="button" aria-label="Toggle visibility">
+            <svg id="eyeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="err-row" id="loginErr">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Incorrect passcode — please try again.
+      </div>
+
+      <button class="btn-login" onclick="doLogin()">Sign In</button>
+
+      <div class="login-foot">🔐 DronDjiJJ.cloud · Secured Access</div>
+    </div>
+  </div>
+
+
+  <!-- هيكل التطبيق الرئيسي -->
+  <div id="appShell">
+
+    <div class="topbar">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <span class="logo-name">DronDjiJJ.cloud</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="stream-status">
+          <div class="sdot" id="hDot"></div>
+          <span id="hStatus">Offline</span>
+        </div>
+        <div class="rbadge viewer" id="roleBadge">Viewer</div>
+        <button class="btn-out" onclick="doLogout()">Sign out</button>
+        <button class="mob-toggle" onclick="toggleSidebar()" id="mobToggle" aria-label="Toggle panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="18"/><path d="M14 3h7M14 12h7M14 21h7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="layout">
+
+      <!-- عمود الفيديو -->
+      <div class="video-col">
+        <div class="video-wrap" id="vw">
+          <video id="drone" autoplay playsinline muted></video>
+
+          <div class="no-feed" id="noFeed">
+            <div class="nf-ring">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M15 10l4.553-2.069A1 1 0 0121 8.869v6.262a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+              </svg>
+            </div>
+            <div class="nf-title">No Active Feed</div>
+            <div class="nf-sub" id="noFeedSub">Waiting for stream…<br>Open Setup tab to connect.</div>
+          </div>
+
+          <div class="live-tag" id="liveTag">
+            <div class="live-dot-anim"></div>
+            LIVE
+          </div>
+
+          <div class="stream-timer" id="streamTimer">00:00:00</div>
+
+          <div class="vcbar">
+            <button class="vcb" id="muteBtn" onclick="toggleMute()" title="Mute">
+              <svg id="muteIcon" width="15" height="15" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+            </button>
+            <div class="vc-gap"></div>
+            <span class="vc-time" id="vcTime">--:--:--</span>
+            <div class="vc-gap"></div>
+            <button class="vcb it-only" onclick="takeSnap()" title="Snapshot">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </button>
+            <button class="vcb" onclick="toggleFS()" title="Fullscreen">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="stream-bar">
+          <div class="url-pill" id="urlPill">No stream configured</div>
+          <button class="btn-copy it-only" onclick="copyUrl()">Copy URL</button>
+        </div>
+      </div>
+
+      <!-- الشريط الجانبي -->
+      <div class="sidebar" id="sidebar">
+
+        <div class="stabs" id="stabs">
+          <button class="stab it-only" id="tab-setup" onclick="switchTab('setup')">Setup</button>
+          <button class="stab on"      id="tab-stats" onclick="switchTab('stats')">Stats</button>
+          <button class="stab it-only" id="tab-users" onclick="switchTab('users')">Users</button>
+        </div>
+
+        <!-- تبويب الإعداد -->
+        <div class="spanel" id="panel-setup">
+          <div class="sec-label">Stream Configuration</div>
+          <div class="field">
+            <label>Protocol</label>
+            <select id="protocol" onchange="onProtoChange()">
+              <option value="hls">HLS — Recommended</option>
+              <option value="rtmp_note">RTMP Direct — Note</option>
+              <option value="webrtc">WebRTC — Advanced</option>
+            </select>
+            <span class="hint" id="protoHint">HLS converts RTMP output to browser-playable video.</span>
+          </div>
+          <div class="field">
+            <label>Stream URL</label>
+            <input type="text" id="streamUrl" placeholder="http://your-vps/hls/drone.m3u8">
+            <span class="hint">Your VPS HLS endpoint.</span>
+          </div>
+          <div class="field">
+            <label>Stream Key</label>
+            <input type="text" id="streamKey" placeholder="drone">
+            <span class="hint">Key entered in DJI Fly (e.g. "drone").</span>
+          </div>
+          <div id="setupAlert"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="startStream()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Connect
+            </button>
+            <button class="btn btn-danger" onclick="stopStream()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+              Stop
+            </button>
+          </div>
+          <div class="hr"></div>
+          <div class="sec-label">Connection Status</div>
+          <div class="info-card">
+            <div class="info-row"><span class="info-row-label">State</span><span class="info-val" id="cState">Idle</span></div>
+            <div class="info-row"><span class="info-row-label">Protocol</span><span class="info-val" id="cProto">—</span></div>
+            <div class="info-row"><span class="info-row-label">Buffer</span><span class="info-val" id="cBuf">—</span></div>
+            <div class="info-row"><span class="info-row-label">Resolution</span><span class="info-val" id="cRes">—</span></div>
+            <div class="info-row"><span class="info-row-label">Reconnects</span><span class="info-val" id="cRecon">0</span></div>
+          </div>
+        </div>
+
+        <!-- تبويب الإحصاء -->
+        <div class="spanel on" id="panel-stats">
+          <div class="sec-label">Stream Health</div>
+          <div class="stats-grid">
+            <div class="sbox"><div class="sbox-label">Uptime</div><div class="sbox-val" id="st-uptime">00:00:00</div><div class="sbox-sub">HH:MM:SS</div></div>
+            <div class="sbox"><div class="sbox-label">Frame Rate</div><div class="sbox-val" id="st-fps">—</div><div class="sbox-sub">fps</div></div>
+            <div class="sbox"><div class="sbox-label">Resolution</div><div class="sbox-val" id="st-res">—</div><div class="sbox-sub">W × H</div></div>
+            <div class="sbox"><div class="sbox-label">Dropped</div><div class="sbox-val" id="st-drop">0</div><div class="sbox-sub">frames</div></div>
+            <div class="sbox"><div class="sbox-label">Buffer</div><div class="sbox-val" id="st-buf">—</div><div class="sbox-sub">seconds</div></div>
+            <div class="sbox"><div class="sbox-label">Reconnects</div><div class="sbox-val" id="st-recon">0</div><div class="sbox-sub">retries</div></div>
+            <div class="sbox"><div class="sbox-label">HLS Segments</div><div class="sbox-val" id="st-frags">0</div><div class="sbox-sub">loaded</div></div>
+            <div class="sbox"><div class="sbox-label">Quality Level</div><div class="sbox-val" id="st-lvl">—</div><div class="sbox-sub">HLS level</div></div>
+            <div class="sbox full"><div class="sbox-label">Bandwidth</div><div class="sbox-val" id="st-bw">— kbps</div><div class="sbox-sub">estimated</div><div class="prog"><div class="prog-fill" id="bwBar"></div></div></div>
+            <div class="sbox"><div class="sbox-label">Total Frames</div><div class="sbox-val" id="st-totalF">0</div><div class="sbox-sub">decoded</div></div>
+            <div class="sbox"><div class="sbox-label">Quality</div><div class="sbox-val" id="st-qual">—</div><div class="sbox-sub">% good frames</div></div>
+            <div class="sbox full"><div class="sbox-label">Started At</div><div class="sbox-val" style="font-size:.82rem" id="st-started">—</div><div class="sbox-sub">local time</div></div>
+          </div>
+          <div class="hr"></div>
+          <div class="sec-label">Network Detail</div>
+          <div class="info-card">
+            <div class="info-row"><span class="info-row-label">Protocol</span><span class="info-val" id="nd-proto">—</span></div>
+            <div class="info-row"><span class="info-row-label">URL</span><span class="info-val" id="nd-url" style="font-size:.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;text-align:right">—</span></div>
+            <div class="info-row"><span class="info-row-label">Codec</span><span class="info-val">H.264</span></div>
+            <div class="info-row"><span class="info-row-label">Container</span><span class="info-val">HLS/MPEG-TS</span></div>
+            <div class="info-row"><span class="info-row-label">Player</span><span class="info-val">HLS.js</span></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="width:100%" onclick="resetStats()">↺ Reset stats</button>
+        </div>
+
+        <!-- تبويب المستخدمين -->
+        <div class="spanel" id="panel-users">
+          <div class="sec-label">Access Control</div>
+          <div class="alert info">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Passcodes saved locally. Change these on first login.</span>
+          </div>
+          <div class="user-cards">
+            <div class="user-card master-only">
+              <div class="uavatar master">M</div>
+              <div class="uinfo"><div class="uname">Master</div><div class="urole">Full access · all tabs</div></div>
+              <div class="upass">
+                <input type="password" id="newMasterPass" placeholder="New passcode" autocomplete="off">
+                <button class="btn btn-ghost btn-sm" onclick="changePass('master')">Save</button>
+              </div>
+            </div>
+            <div class="user-card">
+              <div class="uavatar it">IT</div>
+              <div class="uinfo"><div class="uname">IT Admin</div><div class="urole">Setup · stats · users</div></div>
+              <div class="upass master-only">
+                <input type="password" id="newITPass" placeholder="New passcode" autocomplete="off">
+                <button class="btn btn-ghost btn-sm" onclick="changePass('it')">Save</button>
+              </div>
+              <div class="it-only" id="itSelfLabel" style="font-size:.68rem;color:var(--text-3)">← You</div>
+            </div>
+            <div class="user-card">
+              <div class="uavatar viewer">V</div>
+              <div class="uinfo"><div class="uname">Viewer</div><div class="urole">Watch-only · stats</div></div>
+              <div class="upass">
+                <input type="password" id="newViewerPass" placeholder="New passcode" autocomplete="off">
+                <button class="btn btn-ghost btn-sm" onclick="changePass('viewer')">Save</button>
+              </div>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="sec-label">Saved Stream URL</div>
+          <div class="field">
+            <input type="text" id="savedUrl" placeholder="HLS URL to persist across sessions">
+          </div>
+          <button class="btn btn-primary btn-sm" style="width:100%" onclick="saveStreamUrl()">Save URL</button>
+          <div class="hr"></div>
+          <div class="sec-label">Event Log</div>
+          <div class="log-box" id="eventLog">System ready.</div>
+          <button class="btn btn-ghost btn-sm" style="width:100%" onclick="clearLog()">Clear log</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="mob-sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+
+    /*
+     * ============================================================
+     * المتغيرات العامة والإعدادات الأولية
+     * ============================================================
+     */
+    const PANEL_TRIGGER = '$panel929$';
+    const isPanel       = location.hash.includes(PANEL_TRIGGER);
+
+    let currentRole = null, hlsObj = null, streamStart = null;
+    let uptimeTick  = null, statsTick = null;
+    let recons = 0, currentUrl = '', isMuted = true, totalFrags = 0;
+
+    const vid = document.getElementById('drone');
+
+    /*
+     * ============================================================
+     * كلمات المرور — محفوظة في localStorage
+     * ============================================================
+     */
+    function loadPasscodes() {
+      return {
+        master: localStorage.getItem('pc_master') || 'Master@2025!',
+        it:     localStorage.getItem('pc_it')     || 'ITadmin@123',
+        viewer: localStorage.getItem('pc_viewer') || 'View@2025'
+      };
+    }
+
+    /*
+     * ============================================================
+     * منطق تسجيل الدخول
+     * ============================================================
+     */
+    function doLogin() {
+      const entered = document.getElementById('passInput').value;
+      const pcs     = loadPasscodes();
+      let role = null;
+      if      (entered === pcs.master)        role = 'master';
+      else if (entered === pcs.it && isPanel) role = 'it';
+      else if (entered === pcs.it)            role = 'viewer';
+      else if (entered === pcs.viewer)        role = 'viewer';
+
+      if (!role) {
+        document.getElementById('loginErr').classList.add('show');
+        document.getElementById('passInput').value = '';
+        document.getElementById('passInput').focus();
+        logEvent('❌ Failed login attempt');
+        return;
+      }
+      currentRole = role;
+      sessionStorage.setItem('drone_role', role);
+      applyRole(role);
+      showApp();
+      logEvent('✅ Logged in as ' + role.toUpperCase());
+    }
+
+    function togglePassVis() {
+      const inp = document.getElementById('passInput');
+      const icon = document.getElementById('eyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+      } else {
+        inp.type = 'password';
+        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+      }
+    }
+
+    function showApp() {
+      const ls  = document.getElementById('loginScreen');
+      const app = document.getElementById('appShell');
+      ls.classList.add('fade-out');
+      setTimeout(() => { ls.style.display = 'none'; }, 450);
+      app.classList.add('visible');
+      const saved = localStorage.getItem('saved_hls_url');
+      if (saved) {
+        const su = document.getElementById('streamUrl');
+        const sv = document.getElementById('savedUrl');
+        if (su) su.value = saved;
+        if (sv) sv.value = saved;
+      }
+    }
+
+    function doLogout() {
+      sessionStorage.removeItem('drone_role');
+      stopStream(false);
+      location.reload();
+    }
+
+    /*
+     * ============================================================
+     * تطبيق صلاحيات الدور
+     * ============================================================
+     */
+    function applyRole(role) {
+      const badge     = document.getElementById('roleBadge');
+      const itEls     = document.querySelectorAll('.it-only');
+      const masterEls = document.querySelectorAll('.master-only');
+
+      badge.textContent = role === 'master' ? 'Master' : role === 'it' ? 'IT' : 'Viewer';
+      badge.className   = `rbadge ${role === 'master' ? 'master' : role === 'it' ? 'it' : 'viewer'}`;
+
+      if (role === 'master') {
+        itEls.forEach(el     => el.style.display = 'flex');
+        masterEls.forEach(el => el.style.display = 'flex');
+        switchTab('setup');
+      } else if (role === 'it') {
+        itEls.forEach(el     => el.style.display = 'flex');
+        masterEls.forEach(el => el.style.display = 'none');
+        const sl = document.getElementById('itSelfLabel');
+        if (sl) sl.style.display = 'block';
+        switchTab('setup');
+      } else {
+        itEls.forEach(el     => el.style.display = 'none');
+        masterEls.forEach(el => el.style.display = 'none');
+        document.getElementById('urlPill').style.display = 'none';
+        document.getElementById('noFeedSub').textContent = 'Waiting for the drone feed…\nContact IT for access issues.';
+        switchTab('stats');
+      }
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.stab').forEach(b   => b.classList.remove('on'));
+      document.querySelectorAll('.spanel').forEach(p => p.classList.remove('on'));
+      const btn = document.getElementById('tab-' + name);
+      const pnl = document.getElementById('panel-' + name);
+      if (btn) btn.classList.add('on');
+      if (pnl) pnl.classList.add('on');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarBackdrop').classList.toggle('show');
+    }
+
+    /*
+     * ============================================================
+     * منطق البث
+     * ============================================================
+     */
+    function onProtoChange() {
+      const p = document.getElementById('protocol').value;
+      const hints = {
+        hls:       'HLS converts RTMP from the drone into browser-playable video via your VPS.',
+        rtmp_note: '⚠️ RTMP cannot play in browsers — switch to HLS and configure nginx-rtmp.',
+        webrtc:    'WebRTC needs a signaling server (Janus/mediasoup). Advanced setup required.'
+      };
+      document.getElementById('protoHint').textContent = hints[p];
+    }
+
+    function startStream() {
+      const url   = document.getElementById('streamUrl').value.trim();
+      const proto = document.getElementById('protocol').value;
+      if (!url) { showSetupAlert('warn', '⚠️ Enter a Stream URL first.'); return; }
+      currentUrl = url;
+      stopStream(false);
+      const pill = document.getElementById('urlPill');
+      pill.textContent = url;
+      pill.classList.add('has-url');
+      setCState('Connecting…', 'warn');
+      setHeaderStatus('connecting');
+      clearSetupAlert();
+      document.getElementById('nd-url').textContent   = url;
+      document.getElementById('nd-proto').textContent = proto.toUpperCase();
+      if (proto === 'hls') {
+        connectHLS(url);
+      } else {
+        showSetupAlert('warn', proto === 'rtmp_note'
+          ? 'Switch to HLS protocol. RTMP cannot play in browsers natively.'
+          : 'WebRTC requires a signaling server on your VPS.');
+        setCState('Idle', '');
+      }
+    }
+
+    function connectHLS(url) {
+      if (Hls.isSupported()) {
+        hlsObj = new Hls({
+          liveSyncDuration: 3, liveMaxLatencyDuration: 7,
+          lowLatencyMode: true, fragLoadingMaxRetry: 12, manifestLoadingMaxRetry: 12,
+        });
+        hlsObj.loadSource(url);
+        hlsObj.attachMedia(vid);
+        hlsObj.on(Hls.Events.MANIFEST_PARSED, () => {
+          setCState('Connected', 'ok'); setHeaderStatus('live');
+          onStreamReady(); logEvent('✅ HLS connected: ' + url);
+        });
+        hlsObj.on(Hls.Events.ERROR, (_, d) => {
+          if (d.fatal) {
+            setCState('Error — retrying…', 'err'); recons++;
+            updateEl('st-recon', recons);
+            document.getElementById('cRecon').textContent = recons;
+            logEvent('⚠️ HLS error, reconnecting… (' + recons + ')');
+            setTimeout(() => connectHLS(url), 3000);
+          }
+        });
+        hlsObj.on(Hls.Events.FRAG_LOADED,   () => { totalFrags++; updateEl('st-frags', totalFrags); });
+        hlsObj.on(Hls.Events.FRAG_BUFFERED, () => {
+          const bw = Math.round((hlsObj.bandwidthEstimate || 0) / 1000);
+          updateEl('st-bw', bw > 0 ? bw + ' kbps' : '— kbps');
+          document.getElementById('bwBar').style.width = Math.min(100, (bw / 10000) * 100) + '%';
+        });
+        hlsObj.on(Hls.Events.LEVEL_SWITCHED, (_, d) => updateEl('st-lvl', 'L' + d.level));
+      } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+        vid.src = url;
+        vid.addEventListener('loadedmetadata', () => { setCState('Connected (native)', 'ok'); setHeaderStatus('live'); onStreamReady(); });
+        vid.addEventListener('error', () => setCState('Error', 'err'));
+      } else {
+        showSetupAlert('err', '❌ Your browser does not support HLS. Use Chrome or Firefox.');
+        setCState('Unsupported', 'err');
+      }
+    }
+
+    function onStreamReady() {
+      vid.play().catch(() => {});
+      document.getElementById('noFeed').classList.add('gone');
+      document.getElementById('liveTag').classList.add('show');
+      document.getElementById('streamTimer').style.display = 'block';
+      streamStart = Date.now();
+      updateEl('st-started', new Date().toLocaleString());
+      startUptime(); startStatsPoll();
+    }
+
+    function stopStream(notify = true) {
+      if (hlsObj) { hlsObj.destroy(); hlsObj = null; }
+      vid.src = '';
+      document.getElementById('noFeed').classList.remove('gone');
+      document.getElementById('liveTag').classList.remove('show');
+      document.getElementById('streamTimer').style.display = 'none';
+      setCState('Idle', ''); setHeaderStatus('idle');
+      clearInterval(uptimeTick); clearInterval(statsTick);
+      streamStart = null;
+      if (notify) toast('Stream disconnected', '');
+      logEvent('⏹ Stream stopped');
+    }
+
+    /*
+     * ============================================================
+     * المؤقتات والإحصاء
+     * ============================================================
+     */
+    function startUptime() {
+      clearInterval(uptimeTick);
+      uptimeTick = setInterval(() => {
+        const secs = Math.floor((Date.now() - streamStart) / 1000);
+        const fmt  = `${pad(Math.floor(secs/3600))}:${pad(Math.floor((secs%3600)/60))}:${pad(secs%60)}`;
+        updateEl('st-uptime', fmt);
+        const vt = document.getElementById('vcTime');
+        const st = document.getElementById('streamTimer');
+        if (vt) vt.textContent = fmt;
+        if (st) st.textContent = fmt;
+      }, 1000);
+    }
+
+    function startStatsPoll() {
+      clearInterval(statsTick);
+      statsTick = setInterval(() => {
+        if (vid.videoWidth) {
+          const res = `${vid.videoWidth}×${vid.videoHeight}`;
+          updateEl('st-res', res);
+          document.getElementById('cRes').textContent = res;
+        }
+        if (vid.buffered && vid.buffered.length) {
+          const ahead = (vid.buffered.end(vid.buffered.length-1) - vid.currentTime).toFixed(2);
+          updateEl('st-buf', ahead + 's');
+          document.getElementById('cBuf').textContent = ahead + 's';
+        }
+        if (vid.getVideoPlaybackQuality) {
+          const q = vid.getVideoPlaybackQuality();
+          const dropped = q.droppedVideoFrames, total = q.totalVideoFrames;
+          updateEl('st-drop', dropped); updateEl('st-totalF', total);
+          const fps = (Date.now() - streamStart) > 0 ? Math.round(total / ((Date.now() - streamStart) / 1000)) : 0;
+          updateEl('st-fps', fps > 0 ? fps : '—');
+          if (total > 0) updateEl('st-qual', (((total-dropped)/total)*100).toFixed(1) + '%');
+        }
+      }, 2000);
+    }
+
+    function resetStats() {
+      ['st-fps','st-res','st-buf','st-lvl','st-bw'].forEach(id => updateEl(id, '—'));
+      ['st-drop','st-recon','st-totalF','st-frags'].forEach(id => updateEl(id, '0'));
+      document.getElementById('bwBar').style.width = '0%';
+      recons = 0; totalFrags = 0;
+      if (streamStart) streamStart = Date.now();
+      toast('Stats reset', 'ok');
+    }
+
+    /*
+     * ============================================================
+     * أدوات التحكم بالفيديو
+     * ============================================================
+     */
+    function toggleMute() {
+      isMuted = !isMuted; vid.muted = isMuted;
+      document.getElementById('muteIcon').innerHTML = isMuted
+        ? `<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>`
+        : `<path d="M16.5 12A4.5 4.5 0 0014 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0021 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06A8.99 8.99 0 0017.73 18l2 2L21 18.73l-18-18L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>`;
+    }
+
+    function toggleFS() {
+      if (!document.fullscreenElement) document.getElementById('vw').requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function takeSnap() {
+      if (!vid.videoWidth) { toast('No video active', 'bad'); return; }
+      const c = document.createElement('canvas');
+      c.width = vid.videoWidth; c.height = vid.videoHeight;
+      c.getContext('2d').drawImage(vid, 0, 0);
+      window.open(c.toDataURL('image/png'), '_blank');
+      toast('Snapshot opened in new tab', 'ok');
+      logEvent('📸 Snapshot taken');
+    }
+
+    /*
+     * ============================================================
+     * إدارة المستخدمين
+     * ============================================================
+     */
+    function changePass(role) {
+      const fields = { master: 'newMasterPass', it: 'newITPass', viewer: 'newViewerPass' };
+      const inp    = document.getElementById(fields[role]);
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (val.length < 6) { toast('Min 6 characters required', 'bad'); return; }
+      localStorage.setItem('pc_' + role, val);
+      inp.value = '';
+      toast(role.toUpperCase() + ' passcode updated', 'ok');
+      logEvent('🔑 ' + role + ' passcode changed');
+    }
+
+    function saveStreamUrl() {
+      const val = document.getElementById('savedUrl').value.trim();
+      if (!val) { toast('Enter a URL first', 'bad'); return; }
+      localStorage.setItem('saved_hls_url', val);
+      const su = document.getElementById('streamUrl');
+      if (su) su.value = val;
+      toast('URL saved', 'ok');
+      logEvent('💾 Stream URL saved: ' + val);
+    }
+
+    function copyUrl() {
+      if (!currentUrl) { toast('No URL set', 'bad'); return; }
+      navigator.clipboard?.writeText(currentUrl)
+        .then(() => toast('URL copied', 'ok'))
+        .catch(() => toast('Copy failed', 'bad'));
+    }
+
+    function logEvent(msg) {
+      const log = document.getElementById('eventLog');
+      if (!log) return;
+      log.textContent += '\n[' + new Date().toLocaleTimeString() + '] ' + msg;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function clearLog() { document.getElementById('eventLog').textContent = 'Log cleared.'; }
+
+    /*
+     * ============================================================
+     * دوال مساعدة
+     * ============================================================
+     */
+    function updateEl(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function setCState(text, cls) {
+      const el = document.getElementById('cState');
+      el.textContent = text; el.className = `info-val ${cls}`;
+      const cp = document.getElementById('cProto');
+      if (cp) { const p = document.getElementById('protocol'); cp.textContent = p ? p.value.toUpperCase() : '—'; }
+    }
+
+    function setHeaderStatus(state) {
+      const dot = document.getElementById('hDot');
+      const txt = document.getElementById('hStatus');
+      dot.className = 'sdot';
+      if (state === 'live')            { dot.classList.add('live');       txt.textContent = 'Live'; }
+      else if (state === 'connecting') { dot.classList.add('connecting'); txt.textContent = 'Connecting…'; }
+      else                             {                                   txt.textContent = 'Offline'; }
+    }
+
+    function showSetupAlert(type, msg) {
+      document.getElementById('setupAlert').innerHTML = `<div class="alert ${type}">${msg}</div>`;
+    }
+
+    function clearSetupAlert() { document.getElementById('setupAlert').innerHTML = ''; }
+
+    let toastTimer;
+    function toast(msg, cls) {
+      const el = document.getElementById('toast');
+      el.className = 'toast ' + cls; el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    /*
+     * ============================================================
+     * التهيئة عند تحميل الصفحة
+     * ============================================================
+     */
+    (function init() {
+      const savedRole = sessionStorage.getItem('drone_role');
+      if (savedRole) {
+        currentRole = savedRole;
+        applyRole(savedRole);
+        showApp();
+        logEvent('🔄 Session restored as ' + savedRole);
+      }
+    })();
+
+  </script>
+</body>
+</html>
