@@ -230,7 +230,7 @@
             <div class="vc-gap"></div>
             <span class="vc-time" id="vcTime">--:--:--</span>
             <div class="vc-gap"></div>
-            <button class="vcb admin-only" onclick="takeSnap()" title="Snapshot">
+            <button class="vcb admin-only" onclick="takeSnapshot()" title="Snapshot">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
                 <circle cx="12" cy="13" r="4"/>
@@ -248,15 +248,29 @@
           <div class="url-pill" id="urlPill" data-i18n="no_stream">No stream configured</div>
           <button class="btn-copy admin-only" onclick="copyUrl()" data-i18n="copy_url">Copy URL</button>
         </div>
+
+        <!-- شريط التسجيل — للمسؤول فقط -->
+        <div class="rec-bar admin-only">
+          <div class="rec-indicator" id="recIndicator">
+            <div class="rec-dot-anim"></div>
+            <span data-i18n="rec_active">Recording…</span>
+            <span id="recTime">00:00</span>
+          </div>
+          <div class="rec-actions">
+            <button class="rec-btn" id="recBtn" onclick="toggleRecording()" data-i18n="btn_rec_start">⏺ Record</button>
+            <button class="rec-btn snap-btn" onclick="takeSnapshot()" data-i18n="btn_snap">📸 Snapshot</button>
+          </div>
+        </div>
       </div>
 
       <!-- الشريط الجانبي -->
       <div class="sidebar" id="sidebar">
 
         <div class="stabs" id="stabs">
-          <button class="stab admin-only" id="tab-setup" onclick="switchTab('setup')" data-i18n="tab_setup">Setup</button>
-          <button class="stab on"         id="tab-stats" onclick="switchTab('stats')" data-i18n="tab_stats">Stats</button>
-          <button class="stab admin-only" id="tab-users" onclick="switchTab('users')" data-i18n="tab_users">Users</button>
+          <button class="stab admin-only" id="tab-setup"   onclick="switchTab('setup')"   data-i18n="tab_setup">Setup</button>
+          <button class="stab on"         id="tab-stats"   onclick="switchTab('stats')"   data-i18n="tab_stats">Stats</button>
+          <button class="stab admin-only" id="tab-users"   onclick="switchTab('users')"   data-i18n="tab_users">Users</button>
+          <button class="stab admin-only" id="tab-library" onclick="switchTab('library')" data-i18n="tab_library">Library</button>
         </div>
 
         <!-- تبويب الإعداد -->
@@ -480,6 +494,24 @@
           <div class="log-box" id="eventLog"></div>
           <button class="btn btn-ghost btn-sm" style="width:100%"
                   onclick="clearLog()" data-i18n="clear_log">Clear log</button>
+        </div>
+
+        <!-- تبويب المكتبة -->
+        <div class="spanel" id="panel-library">
+          <div class="sec-label" data-i18n="tab_library">Library</div>
+
+          <!-- فلاتر النوع -->
+          <div class="lib-filters">
+            <button class="lib-filter-btn active" data-filter="all" onclick="setLibFilter('all')" data-i18n="lib_all">All</button>
+            <button class="lib-filter-btn" data-filter="images" onclick="setLibFilter('image')" data-i18n="lib_images">Images</button>
+            <button class="lib-filter-btn" data-filter="videos" onclick="setLibFilter('video')" data-i18n="lib_videos">Videos</button>
+            <button class="lib-filter-btn lib-clear-btn" onclick="clearLibrary()" data-i18n="lib_clear">Clear All</button>
+          </div>
+
+          <!-- شبكة الوسائط -->
+          <div class="lib-grid" id="libraryGrid">
+            <div class="lib-empty" data-i18n="lib_empty">No captures yet. Start recording or take a snapshot.</div>
+          </div>
         </div>
 
       </div>

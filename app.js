@@ -112,6 +112,53 @@ const LANG = {
     hh_mm_ss:       'HH:MM:SS',
     fps_unit:       'fps',
     w_x_h:          'W × H',
+    tab_library:    'Library',
+    btn_rec_start:  '⏺ Record',
+    btn_rec_stop:   '⏹ Stop Rec',
+    btn_snap:       '📸 Snapshot',
+    rec_active:     'Recording…',
+    rec_saved:      'Video saved to library',
+    snap_saved:     'Image saved to library',
+    lib_empty:      'No captures yet. Start recording or take a snapshot.',
+    lib_images:     'Images',
+    lib_videos:     'Videos',
+    lib_all:        'All',
+    lib_delete:     'Delete',
+    lib_download:   'Download',
+    lib_clear:      'Clear All',
+    no_video_rec:   'No active stream to record',
+    btn_report:     'Report',
+    report_title:   'EMERGENCY INCIDENT REPORT',
+    report_unit:    'DroneDJIJJ Aerial Unit',
+    rep_file:       'File Name',
+    rep_type:       'Capture Type',
+    rep_date:       'Date',
+    rep_time:       'Time (Local)',
+    rep_utc:        'Time (UTC)',
+    rep_duration:   'Duration',
+    rep_size:       'File Size',
+    rep_res:        'Resolution',
+    rep_lat:        'Latitude',
+    rep_lon:        'Longitude',
+    rep_accuracy:   'GPS Accuracy',
+    rep_alt:        'Altitude',
+    rep_gps_wait:   'Acquiring…',
+    rep_gps_deny:   'Permission denied',
+    rep_gps_na:     'Not available',
+    rep_stream:     'Stream URL',
+    rep_operator:   'Operator Role',
+    rep_browser:    'Device / Browser',
+    rep_platform:   'Platform',
+    rep_conn:       'Network Type',
+    rep_notes:      'Incident Notes',
+    rep_notes_ph:   'Add notes for emergency responders…',
+    rep_save_notes: 'Save Notes',
+    rep_download:   'Download Report (.txt)',
+    rep_close:      'Close',
+    rep_video:      'Video Recording',
+    rep_image:      'Still Image (Snapshot)',
+    rep_na:         'N/A',
+    rep_saved:      'Notes saved',
   },
   ar: {
     dir: 'rtl',
@@ -215,6 +262,53 @@ const LANG = {
     hh_mm_ss:       'س:د:ث',
     fps_unit:       'إطار/ث',
     w_x_h:          'عرض × ارتفاع',
+    tab_library:    'المكتبة',
+    btn_rec_start:  '⏺ تسجيل',
+    btn_rec_stop:   '⏹ إيقاف التسجيل',
+    btn_snap:       '📸 لقطة',
+    rec_active:     'جاري التسجيل…',
+    rec_saved:      'تم حفظ الفيديو في المكتبة',
+    snap_saved:     'تم حفظ الصورة في المكتبة',
+    lib_empty:      'لا توجد تسجيلات بعد. ابدأ التسجيل أو التقط صورة.',
+    lib_images:     'الصور',
+    lib_videos:     'الفيديوهات',
+    lib_all:        'الكل',
+    lib_delete:     'حذف',
+    lib_download:   'تنزيل',
+    lib_clear:      'مسح الكل',
+    no_video_rec:   'لا يوجد بث نشط للتسجيل',
+    btn_report:     'تقرير',
+    report_title:   'تقرير حادثة طارئة',
+    report_unit:    'وحدة الطيران DroneDJIJJ',
+    rep_file:       'اسم الملف',
+    rep_type:       'نوع التسجيل',
+    rep_date:       'التاريخ',
+    rep_time:       'الوقت (محلي)',
+    rep_utc:        'الوقت (UTC)',
+    rep_duration:   'المدة',
+    rep_size:       'حجم الملف',
+    rep_res:        'الدقة',
+    rep_lat:        'خط العرض',
+    rep_lon:        'خط الطول',
+    rep_accuracy:   'دقة GPS',
+    rep_alt:        'الارتفاع',
+    rep_gps_wait:   'جاري تحديد الموقع…',
+    rep_gps_deny:   'تم رفض الصلاحية',
+    rep_gps_na:     'غير متاح',
+    rep_stream:     'رابط البث',
+    rep_operator:   'صلاحية المشغّل',
+    rep_browser:    'الجهاز / المتصفح',
+    rep_platform:   'المنصة',
+    rep_conn:       'نوع الشبكة',
+    rep_notes:      'ملاحظات الحادثة',
+    rep_notes_ph:   'أضف ملاحظات لفرق الطوارئ…',
+    rep_save_notes: 'حفظ الملاحظات',
+    rep_download:   'تنزيل التقرير (.txt)',
+    rep_close:      'إغلاق',
+    rep_video:      'تسجيل فيديو',
+    rep_image:      'صورة ثابتة (لقطة شاشة)',
+    rep_na:         'غير متاح',
+    rep_saved:      'تم حفظ الملاحظات',
   }
 };
 
@@ -352,6 +446,7 @@ function showApp() {
     if (su) su.value = saved;
     if (sv) sv.value = saved;
   }
+  setTimeout(renderLibrary, 100);
 }
 
 function doLogout() {
@@ -650,6 +745,382 @@ function toast(msg, cls) {
 }
 
 /* ============================================================
+   التسجيل والمكتبة — Recording & Library
+   ============================================================ */
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+let recTimer = null;
+let recSeconds = 0;
+
+// مكتبة الوسائط محفوظة في localStorage
+function getLibrary() {
+  try { return JSON.parse(localStorage.getItem('drone_library') || '[]'); }
+  catch { return []; }
+}
+function saveLibrary(lib) {
+  try { localStorage.setItem('drone_library', JSON.stringify(lib)); }
+  catch { toast('Storage full — download files to free space', 'bad'); }
+}
+
+function startRecording() {
+  if (!vid.srcObject && !vid.src) { toast(t('no_video_rec'), 'bad'); return; }
+  if (isRecording) return;
+  // استخدام captureStream لالتقاط البث من عنصر الفيديو
+  let stream;
+  try { stream = vid.captureStream ? vid.captureStream() : vid.mozCaptureStream(); }
+  catch { toast(t('no_video_rec'), 'bad'); return; }
+
+  const mimeType = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']
+    .find(m => MediaRecorder.isTypeSupported(m)) || '';
+  recordedChunks = [];
+  mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+  mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = saveRecording;
+  mediaRecorder.start(1000);
+  isRecording = true;
+  recSeconds = 0;
+
+  // تحديث واجهة التسجيل
+  const recBtn  = document.getElementById('recBtn');
+  const recInd  = document.getElementById('recIndicator');
+  if (recBtn) { recBtn.textContent = t('btn_rec_stop'); recBtn.classList.add('recording'); }
+  if (recInd) recInd.classList.add('show');
+
+  recTimer = setInterval(() => {
+    recSeconds++;
+    const el = document.getElementById('recTime');
+    if (el) el.textContent = `${pad(Math.floor(recSeconds/60))}:${pad(recSeconds%60)}`;
+  }, 1000);
+
+  logEvent('⏺ ' + (currentLang === 'ar' ? 'بدأ التسجيل' : 'Recording started'));
+  toast(t('rec_active'), 'ok');
+}
+
+function stopRecording() {
+  if (!isRecording || !mediaRecorder) return;
+  mediaRecorder.stop();
+  isRecording = false;
+  clearInterval(recTimer);
+  const recBtn = document.getElementById('recBtn');
+  const recInd = document.getElementById('recIndicator');
+  if (recBtn) { recBtn.textContent = t('btn_rec_start'); recBtn.classList.remove('recording'); }
+  if (recInd) recInd.classList.remove('show');
+  const el = document.getElementById('recTime');
+  if (el) el.textContent = '00:00';
+}
+
+function toggleRecording() {
+  if (isRecording) stopRecording(); else startRecording();
+}
+
+async function saveRecording() {
+  if (!recordedChunks.length) return;
+  const blob = new Blob(recordedChunks, { type: recordedChunks[0].type || 'video/webm' });
+  const ext  = blob.type.includes('mp4') ? 'mp4' : 'webm';
+  const url  = URL.createObjectURL(blob);
+  const name = `drone_rec_${new Date().toISOString().replace(/[:.]/g,'-')}.${ext}`;
+  const dur  = `${pad(Math.floor(recSeconds/60))}:${pad(recSeconds%60)}`;
+  const entry = await buildMediaEntry('video', name, url, formatSize(blob.size), { duration: dur });
+  const lib   = getLibrary();
+  lib.unshift(entry);
+  saveLibrary(lib);
+  renderLibrary();
+  toast(t('rec_saved'), 'ok');
+  logEvent('💾 ' + (currentLang === 'ar' ? 'تم حفظ الفيديو: ' : 'Video saved: ') + name);
+}
+
+async function takeSnapshot() {
+  if (!vid.videoWidth) { toast(t('no_video'), 'bad'); return; }
+  const c = document.createElement('canvas');
+  c.width = vid.videoWidth; c.height = vid.videoHeight;
+  c.getContext('2d').drawImage(vid, 0, 0);
+  const url   = c.toDataURL('image/png');
+  const name  = `drone_snap_${new Date().toISOString().replace(/[:.]/g,'-')}.png`;
+  const entry = await buildMediaEntry('image', name, url, formatSize(Math.round(url.length * 0.75)), {});
+  const lib   = getLibrary();
+  lib.unshift(entry);
+  saveLibrary(lib);
+  renderLibrary();
+  toast(t('snap_saved'), 'ok');
+  logEvent('📸 ' + (currentLang === 'ar' ? 'تم حفظ الصورة: ' : 'Snapshot saved: ') + name);
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+let libFilter = 'all';
+
+function setLibFilter(f) {
+  libFilter = f;
+  document.querySelectorAll('.lib-filter-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.filter === f));
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const container = document.getElementById('libraryGrid');
+  if (!container) return;
+  const lib = getLibrary().filter(item =>
+    libFilter === 'all' || item.type === libFilter.replace('s','').replace('image','image').replace('video','video')
+  );
+  if (!lib.length) {
+    container.innerHTML = `<div class="lib-empty">${t('lib_empty')}</div>`;
+    return;
+  }
+  container.innerHTML = lib.map((item, i) => `
+    <div class="lib-card" data-index="${i}">
+      <div class="lib-thumb">
+        ${item.type === 'image'
+          ? `<img src="${item.url}" alt="${item.name}" loading="lazy">`
+          : `<video src="${item.url}" preload="metadata"></video>`}
+        <div class="lib-type-badge">${item.type === 'image' ? '📸' : '🎬'}</div>
+      </div>
+      <div class="lib-info">
+        <div class="lib-name" title="${item.name}">${item.name}</div>
+        <div class="lib-meta">${item.date} · ${item.size}</div>
+        <div class="lib-actions">
+          <button class="lib-btn lib-rep" onclick="openReport(${i})">🚨 ${t('btn_report')}</button>
+          <a class="lib-btn lib-dl" href="${item.url}" download="${item.name}">${t('lib_download')}</a>
+          <button class="lib-btn lib-del" onclick="deleteLibItem(${i})">${t('lib_delete')}</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteLibItem(index) {
+  const lib = getLibrary();
+  if (lib[index] && lib[index].url.startsWith('blob:')) URL.revokeObjectURL(lib[index].url);
+  lib.splice(index, 1);
+  saveLibrary(lib);
+  renderLibrary();
+  logEvent('🗑 ' + (currentLang === 'ar' ? 'تم حذف عنصر من المكتبة' : 'Library item deleted'));
+}
+
+function clearLibrary() {
+  getLibrary().forEach(item => { if (item.url.startsWith('blob:')) URL.revokeObjectURL(item.url); });
+  saveLibrary([]);
+  renderLibrary();
+  toast(currentLang === 'ar' ? 'تم مسح المكتبة' : 'Library cleared', 'ok');
+  logEvent('🗑 ' + (currentLang === 'ar' ? 'تم مسح المكتبة بالكامل' : 'Library cleared'));
+}
+
+/* ============================================================
+   تقرير الطوارئ — Emergency Report
+   ============================================================ */
+
+// الحصول على موقع GPS عند الالتقاط وحفظه مع الوسائط
+function getGPS() {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) { resolve(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({
+        lat:      pos.coords.latitude.toFixed(6),
+        lon:      pos.coords.longitude.toFixed(6),
+        accuracy: pos.coords.accuracy ? pos.coords.accuracy.toFixed(1) + ' m' : t('rep_na'),
+        altitude: pos.coords.altitude ? pos.coords.altitude.toFixed(1) + ' m' : t('rep_na'),
+      }),
+      () => resolve(null),
+      { timeout: 6000, enableHighAccuracy: true }
+    );
+  });
+}
+
+function getNetworkType() {
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!conn) return t('rep_na');
+  return [conn.effectiveType, conn.type].filter(Boolean).join(' / ') || t('rep_na');
+}
+
+// حفظ الوسائط مع بيانات التقرير
+async function buildMediaEntry(type, name, url, size, extraMeta) {
+  const now    = new Date();
+  const gps    = await getGPS();
+  return {
+    type, name, url, size,
+    date:     now.toLocaleDateString(),
+    time:     now.toLocaleTimeString(),
+    utc:      now.toUTCString(),
+    iso:      now.toISOString(),
+    gps,
+    stream:   currentUrl || t('rep_na'),
+    operator: currentRole || t('rep_na'),
+    browser:  navigator.userAgent,
+    platform: navigator.platform || t('rep_na'),
+    network:  getNetworkType(),
+    res:      (vid.videoWidth && vid.videoHeight) ? `${vid.videoWidth} × ${vid.videoHeight}` : t('rep_na'),
+    notes:    '',
+    ...extraMeta,
+  };
+}
+
+// تحديث ملاحظات العنصر في المكتبة
+function saveNotes(index) {
+  const lib  = getLibrary();
+  const area = document.getElementById('repNotes_' + index);
+  if (!lib[index] || !area) return;
+  lib[index].notes = area.value;
+  saveLibrary(lib);
+  toast(t('rep_saved'), 'ok');
+}
+
+// فتح نافذة التقرير
+function openReport(index) {
+  const lib  = getLibrary();
+  const item = lib[index];
+  if (!item) return;
+
+  const gpsLine = item.gps
+    ? `${item.gps.lat}, ${item.gps.lon}`
+    : t('rep_gps_na');
+  const accLine  = item.gps ? item.gps.accuracy : t('rep_na');
+  const altLine  = item.gps ? item.gps.altitude : t('rep_na');
+  const mapsLink = item.gps
+    ? `https://maps.google.com/?q=${item.gps.lat},${item.gps.lon}`
+    : null;
+
+  // إزالة أي نافذة سابقة
+  const old = document.getElementById('repModal');
+  if (old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'repModal';
+  modal.className = 'rep-modal-overlay';
+  modal.innerHTML = `
+    <div class="rep-modal">
+      <div class="rep-header">
+        <div class="rep-logo">🚨</div>
+        <div>
+          <div class="rep-title">${t('report_title')}</div>
+          <div class="rep-unit">${t('report_unit')}</div>
+        </div>
+        <button class="rep-close" onclick="document.getElementById('repModal').remove()">✕</button>
+      </div>
+
+      <div class="rep-body">
+
+        <div class="rep-section">
+          <div class="rep-section-title">📁 ${currentLang==='ar'?'معلومات الملف':'File Information'}</div>
+          <div class="rep-row"><span>${t('rep_file')}</span><span class="rep-mono">${item.name}</span></div>
+          <div class="rep-row"><span>${t('rep_type')}</span><span>${item.type==='video'?t('rep_video'):t('rep_image')}</span></div>
+          <div class="rep-row"><span>${t('rep_size')}</span><span>${item.size}</span></div>
+          ${item.duration ? `<div class="rep-row"><span>${t('rep_duration')}</span><span>${item.duration}</span></div>` : ''}
+          <div class="rep-row"><span>${t('rep_res')}</span><span>${item.res}</span></div>
+        </div>
+
+        <div class="rep-section">
+          <div class="rep-section-title">🕐 ${currentLang==='ar'?'التوقيت':'Timestamp'}</div>
+          <div class="rep-row"><span>${t('rep_date')}</span><span>${item.date}</span></div>
+          <div class="rep-row"><span>${t('rep_time')}</span><span class="rep-mono">${item.time}</span></div>
+          <div class="rep-row"><span>${t('rep_utc')}</span><span class="rep-mono">${item.utc}</span></div>
+        </div>
+
+        <div class="rep-section">
+          <div class="rep-section-title">📍 ${currentLang==='ar'?'الموقع الجغرافي':'GPS Location'}</div>
+          <div class="rep-row"><span>${t('rep_lat')} / ${t('rep_lon')}</span>
+            <span class="rep-mono ${item.gps?'rep-gps-ok':''}">${gpsLine}
+            ${mapsLink?`<a href="${mapsLink}" target="_blank" class="rep-map-link">🗺 Map</a>`:''}</span>
+          </div>
+          <div class="rep-row"><span>${t('rep_accuracy')}</span><span>${accLine}</span></div>
+          <div class="rep-row"><span>${t('rep_alt')}</span><span>${altLine}</span></div>
+        </div>
+
+        <div class="rep-section">
+          <div class="rep-section-title">📡 ${currentLang==='ar'?'معلومات البث والشبكة':'Stream & Network'}</div>
+          <div class="rep-row"><span>${t('rep_stream')}</span><span class="rep-mono rep-truncate">${item.stream}</span></div>
+          <div class="rep-row"><span>${t('rep_conn')}</span><span>${item.network}</span></div>
+          <div class="rep-row"><span>${t('rep_operator')}</span><span>${item.operator}</span></div>
+        </div>
+
+        <div class="rep-section">
+          <div class="rep-section-title">💻 ${currentLang==='ar'?'معلومات الجهاز':'Device Info'}</div>
+          <div class="rep-row"><span>${t('rep_platform')}</span><span>${item.platform}</span></div>
+          <div class="rep-row rep-ua"><span>${t('rep_browser')}</span><span class="rep-mono rep-truncate">${item.browser}</span></div>
+        </div>
+
+        <div class="rep-section rep-notes-section">
+          <div class="rep-section-title">📝 ${t('rep_notes')}</div>
+          <textarea id="repNotes_${index}" class="rep-notes-area"
+            placeholder="${t('rep_notes_ph')}">${item.notes||''}</textarea>
+          <button class="rep-save-btn" onclick="saveNotes(${index})">${t('rep_save_notes')}</button>
+        </div>
+
+      </div>
+
+      <div class="rep-footer">
+        <button class="rep-dl-btn" onclick="downloadReport(${index})">⬇ ${t('rep_download')}</button>
+        <button class="rep-close-btn" onclick="document.getElementById('repModal').remove()">${t('rep_close')}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+}
+
+function downloadReport(index) {
+  const lib  = getLibrary();
+  const item = lib[index];
+  if (!item) return;
+
+  const gpsLine = item.gps
+    ? `${item.gps.lat}, ${item.gps.lon}  (Accuracy: ${item.gps.accuracy}, Altitude: ${item.gps.altitude})`
+    : 'Not available';
+
+  const notesEl = document.getElementById('repNotes_' + index);
+  const notes   = notesEl ? notesEl.value : (item.notes || 'None');
+
+  const lines = [
+    '================================================================',
+    '          EMERGENCY INCIDENT REPORT — DroneDJIJJ',
+    '================================================================',
+    '',
+    '[ FILE INFORMATION ]',
+    `  File Name   : ${item.name}`,
+    `  Capture Type: ${item.type === 'video' ? 'Video Recording' : 'Still Image (Snapshot)'}`,
+    `  File Size   : ${item.size}`,
+    `  Resolution  : ${item.res}`,
+    item.duration ? `  Duration    : ${item.duration}` : '',
+    '',
+    '[ TIMESTAMP ]',
+    `  Date        : ${item.date}`,
+    `  Local Time  : ${item.time}`,
+    `  UTC Time    : ${item.utc}`,
+    `  ISO 8601    : ${item.iso}`,
+    '',
+    '[ GPS LOCATION ]',
+    `  Coordinates : ${gpsLine}`,
+    item.gps ? `  Google Maps : https://maps.google.com/?q=${item.gps.lat},${item.gps.lon}` : '',
+    '',
+    '[ STREAM & NETWORK ]',
+    `  Stream URL  : ${item.stream}`,
+    `  Network     : ${item.network}`,
+    `  Operator    : ${item.operator}`,
+    '',
+    '[ DEVICE ]',
+    `  Platform    : ${item.platform}`,
+    `  User Agent  : ${item.browser}`,
+    '',
+    '[ INCIDENT NOTES ]',
+    notes,
+    '',
+    '================================================================',
+    `  Generated   : ${new Date().toUTCString()}`,
+    '================================================================',
+  ].filter(l => l !== null).join('\n');
+
+  const blob = new Blob([lines], { type: 'text/plain' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = item.name.replace(/\.[^.]+$/, '') + '_REPORT.txt';
+  a.click();
+  logEvent('📄 Report downloaded: ' + item.name);
+}
+
+/* ============================================================
    التهيئة عند تحميل الصفحة
    ============================================================ */
 (function init() {
@@ -662,6 +1133,7 @@ function toast(msg, cls) {
     currentRole = savedRole;
     applyRole(savedRole);
     showApp();
+    renderLibrary();
     logEvent('🔄 ' + (currentLang === 'ar' ? 'استُعيدت الجلسة كـ ' : 'Session restored as ') + savedRole);
   }
 })();
