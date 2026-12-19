@@ -4,12 +4,17 @@
 
   <!--
     ======================================================
-    DronDjiJJ.cloud — الصفحة الرئيسية
-    النسخة 5:
-    - وضع فاتح افتراضي + تبديل داكن
-    - دعم العربية والإنجليزية
-    - دورَان: مسؤول (admin) + مشاهد (viewer) فقط
-    - ملفات منفصلة: index.html / style.css / app.js
+    DroneDJIJJ — الصفحة الرئيسية (النسخة 10.1)
+    - البث يُحدَّد من المسؤول ويظهر تلقائياً لجميع المشاهدين
+    - لقطة ← تحليل بالذكاء الاصطناعي ← تقرير في مكتبة مشتركة
+    - تقييم التقارير يُدرّب النموذج
+    - الملفات: index.html / style.css / config.js / lang.js / app.js / library.js
+    تحسينات 10.1:
+    - كل النصوص مترجمة (عربي / إنجليزي) بما فيها حالة الاتصال وخيارات البروتوكول
+    - مفتاح البث يُكمل رابط البث تلقائياً
+    - إحصاء معدل الإطارات والإطارات المفقودة صحيح بعد «إعادة تعيين الإحصاء»
+    - إيقاف البث يُنهي التسجيل ويحفظه تلقائياً
+    - ملء الشاشة يعمل على iPhone، وزر Enter يحفظ كلمات المرور الجديدة
     ======================================================
   -->
 
@@ -30,37 +35,13 @@
     })();
   </script>
 
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b6fef' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5z'/%3E%3Cpath d='M2 17l10 5 10-5'/%3E%3Cpath d='M2 12l10 5 10-5'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#3b6fef">
   <link rel="stylesheet" href="style.css">
 
   <!-- مكتبة HLS.js لتشغيل البث داخل المتصفح -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
+  <script src="hls.min.js"></script>
 
-  <style>
-    /* أنماط اختيار اللغة */
-    .lang-btn {
-      background: var(--surface2);
-      border: 1px solid var(--border2);
-      border-radius: var(--radius-sm);
-      color: var(--text-3);
-      font-size: .72rem;
-      font-weight: 600;
-      padding: 4px 8px;
-      cursor: pointer;
-      font-family: var(--font);
-      transition: color var(--transition), background var(--transition), border-color var(--transition);
-    }
-    .lang-btn.active,
-    .lang-btn:hover {
-      color: var(--accent);
-      border-color: rgba(59,111,239,0.3);
-      background: var(--accent-dim);
-    }
-    .lang-row {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-    }
-  </style>
 
 </head>
 <body>
@@ -72,7 +53,7 @@
     <div class="login-card">
 
       <!-- أزرار الوضع واللغة في الزاوية -->
-      <div style="position:absolute;top:14px;right:14px;display:flex;gap:6px;align-items:center;">
+      <div class="login-tools">
         <div class="lang-row">
           <button class="lang-btn active" data-lang="en" onclick="applyLang('en')">EN</button>
           <button class="lang-btn"        data-lang="ar" onclick="applyLang('ar')">ع</button>
@@ -129,10 +110,10 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>
-        <span data-i18n="err_msg">Incorrect passcode — please try again.</span>
+        <span id="loginErrText" data-i18n="err_msg">Incorrect passcode — please try again.</span>
       </div>
 
-      <button class="btn-login" onclick="doLogin()" data-i18n="sign_in">Sign In</button>
+      <button class="btn-login" id="loginBtn" onclick="doLogin()" data-i18n="sign_in">Sign In</button>
 
       <div class="login-foot" data-i18n="footer_lock">🔐 DroneDJIJJ · Secured Access</div>
     </div>
@@ -187,7 +168,7 @@
 
         <button class="btn-out" onclick="doLogout()" data-i18n="sign_out">Sign out</button>
 
-        <button class="mob-toggle" onclick="toggleSidebar()" id="mobToggle" aria-label="Toggle panel">
+        <button class="mob-toggle" onclick="toggleSidebar()" id="mobToggle" aria-label="Toggle panel" aria-controls="sidebar" aria-expanded="false">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="18"/>
             <path d="M14 3h7M14 12h7M14 21h7"/>
@@ -202,7 +183,7 @@
       <!-- عمود الفيديو -->
       <div class="video-col">
         <div class="video-wrap" id="vw">
-          <video id="drone" autoplay playsinline muted></video>
+          <video id="drone" autoplay playsinline muted crossorigin="anonymous"></video>
 
           <div class="no-feed" id="noFeed">
             <div class="nf-ring">
@@ -222,7 +203,7 @@
           <div class="stream-timer" id="streamTimer">00:00:00</div>
 
           <div class="vcbar">
-            <button class="vcb" onclick="toggleMute()" title="Mute">
+            <button class="vcb" onclick="toggleMute()" title="Mute" aria-label="Mute">
               <svg id="muteIcon" width="15" height="15" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
               </svg>
@@ -230,13 +211,13 @@
             <div class="vc-gap"></div>
             <span class="vc-time" id="vcTime">--:--:--</span>
             <div class="vc-gap"></div>
-            <button class="vcb admin-only" onclick="takeSnapshot()" title="Snapshot">
+            <button class="vcb snap-trigger" onclick="takeSnapshot()" title="Snapshot" aria-label="Snapshot">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
                 <circle cx="12" cy="13" r="4"/>
               </svg>
             </button>
-            <button class="vcb" onclick="toggleFS()" title="Fullscreen">
+            <button class="vcb" onclick="toggleFS()" title="Fullscreen" aria-label="Fullscreen">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
               </svg>
@@ -244,24 +225,27 @@
           </div>
         </div>
 
-        <div class="stream-bar">
+        <div class="stream-bar admin-only">
           <div class="url-pill" id="urlPill" data-i18n="no_stream">No stream configured</div>
           <button class="btn-copy admin-only" onclick="copyUrl()" data-i18n="copy_url">Copy URL</button>
         </div>
 
-        <!-- شريط التسجيل — للمسؤول فقط -->
-        <div class="rec-bar admin-only">
+        <!-- شريط الإجراءات: اللقطة للجميع، التسجيل للمسؤول فقط -->
+        <div class="action-bar">
           <div class="rec-indicator" id="recIndicator">
             <div class="rec-dot-anim"></div>
             <span data-i18n="rec_active">Recording…</span>
             <span id="recTime">00:00</span>
           </div>
           <div class="rec-actions">
-            <button class="rec-btn" id="recBtn" onclick="toggleRecording()" data-i18n="btn_rec_start">⏺ Record</button>
-            <button class="rec-btn snap-btn" onclick="takeSnapshot()" data-i18n="btn_snap">📸 Snapshot</button>
+            <button class="rec-btn admin-only" id="recBtn" onclick="toggleRecording()" data-i18n="btn_rec_start">⏺ Record</button>
+            <button class="rec-btn snap-btn snap-trigger" onclick="takeSnapshot()" data-i18n="btn_snap">📸 Snapshot &amp; analyze</button>
           </div>
         </div>
       </div>
+
+      <!-- خلفية الشريط الجانبي على الجوال (in the same stacking layer as the drawer, so it stays underneath it) -->
+      <div class="mob-sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
 
       <!-- الشريط الجانبي -->
       <div class="sidebar" id="sidebar">
@@ -270,7 +254,7 @@
           <button class="stab admin-only" id="tab-setup"   onclick="switchTab('setup')"   data-i18n="tab_setup">Setup</button>
           <button class="stab on"         id="tab-stats"   onclick="switchTab('stats')"   data-i18n="tab_stats">Stats</button>
           <button class="stab admin-only" id="tab-users"   onclick="switchTab('users')"   data-i18n="tab_users">Users</button>
-          <button class="stab admin-only" id="tab-library" onclick="switchTab('library')" data-i18n="tab_library">Library</button>
+          <button class="stab" id="tab-library" onclick="switchTab('library')" data-i18n="tab_library">Library</button>
         </div>
 
         <!-- تبويب الإعداد -->
@@ -280,24 +264,26 @@
           <div class="field">
             <label data-i18n="proto_label">Protocol</label>
             <select id="protocol" onchange="onProtoChange()">
-              <option value="hls">HLS — Recommended</option>
-              <option value="rtmp_note">RTMP Direct — Note</option>
-              <option value="webrtc">WebRTC — Advanced</option>
+              <option value="hls" data-i18n="proto_hls">HLS — Recommended</option>
+              <option value="rtmp_note" data-i18n="proto_rtmp">RTMP Direct — Note</option>
+              <option value="webrtc" data-i18n="proto_webrtc">WebRTC — Advanced</option>
             </select>
             <span class="hint" id="protoHint"></span>
           </div>
 
           <div class="field">
             <label data-i18n="url_label">Stream URL</label>
-            <input type="text" id="streamUrl"
-                   data-i18n-ph="url_ph" placeholder="http://your-vps/hls/drone.m3u8">
+            <input type="text" id="streamUrl" value=""
+                   data-i18n-ph="url_ph" placeholder="https://your-stream-domain/hls/drone.m3u8" autocomplete="off" spellcheck="false"
+                   oninput="onUrlInput()" dir="ltr">
             <span class="hint" data-i18n="url_hint">Your VPS HLS endpoint.</span>
           </div>
 
           <div class="field">
             <label data-i18n="key_label">Stream Key</label>
             <input type="text" id="streamKey"
-                   data-i18n-ph="key_ph" placeholder="drone">
+                   data-i18n-ph="key_ph" placeholder="drone" autocomplete="off" spellcheck="false"
+                   oninput="onKeyInput()" dir="ltr">
             <span class="hint" data-i18n="key_hint">Key entered in DJI Fly.</span>
           </div>
 
@@ -308,11 +294,13 @@
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
               <span data-i18n="btn_connect">Connect</span>
             </button>
-            <button class="btn btn-danger" onclick="stopStream()">
+            <button class="btn btn-danger" onclick="stopSharedStream()">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
               <span data-i18n="btn_stop">Stop</span>
             </button>
           </div>
+
+          <div class="alert info"><span data-i18n="shared_note">When you connect, every viewer sees this stream automatically.</span></div>
 
           <div class="hr"></div>
           <div class="sec-label" data-i18n="sec_conn">Connection Status</div>
@@ -417,7 +405,7 @@
             <div class="info-row">
               <span class="info-row-label">URL</span>
               <span class="info-val" id="nd-url"
-                    style="font-size:.68rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;text-align:right">—</span>
+                    style="font-size:.68rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" dir="ltr">—</span>
             </div>
             <div class="info-row">
               <span class="info-row-label" data-i18n="codec_lbl">Codec</span>
@@ -445,7 +433,7 @@
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
               <line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            <span data-i18n="access_info">Passcodes saved locally. Change these on first login.</span>
+            <span data-i18n="access_info">Passcodes are stored on the server (hashed) and apply to everyone.</span>
           </div>
 
           <div class="user-cards">
@@ -458,7 +446,8 @@
               </div>
               <div class="upass">
                 <input type="password" id="newAdminPass"
-                       data-i18n-ph="new_pass_ph" placeholder="New passcode" autocomplete="off">
+                       data-i18n-ph="new_pass_ph" placeholder="New passcode" autocomplete="new-password"
+                       onkeydown="if(event.key==='Enter')changePass('admin')">
                 <button class="btn btn-ghost btn-sm"
                         onclick="changePass('admin')" data-i18n="save_btn">Save</button>
               </div>
@@ -469,25 +458,18 @@
               <div class="uavatar viewer">V</div>
               <div class="uinfo">
                 <div class="uname" data-i18n="viewer_name">Viewer</div>
-                <div class="urole" data-i18n="viewer_role">Watch-only · stats</div>
+                <div class="urole" data-i18n="viewer_role">Watch · snapshot · review reports</div>
               </div>
               <div class="upass">
                 <input type="password" id="newViewerPass"
-                       data-i18n-ph="new_pass_ph" placeholder="New passcode" autocomplete="off">
+                       data-i18n-ph="new_pass_ph" placeholder="New passcode" autocomplete="new-password"
+                       onkeydown="if(event.key==='Enter')changePass('viewer')">
                 <button class="btn btn-ghost btn-sm"
                         onclick="changePass('viewer')" data-i18n="save_btn">Save</button>
               </div>
             </div>
           </div>
 
-          <div class="hr"></div>
-          <div class="sec-label" data-i18n="sec_saved_url">Saved Stream URL</div>
-          <div class="field">
-            <input type="text" id="savedUrl"
-                   data-i18n-ph="saved_url_ph" placeholder="HLS URL to persist across sessions">
-          </div>
-          <button class="btn btn-primary btn-sm" style="width:100%"
-                  onclick="saveStreamUrl()" data-i18n="save_url_btn">Save URL</button>
 
           <div class="hr"></div>
           <div class="sec-label" data-i18n="sec_log">Event Log</div>
@@ -499,18 +481,15 @@
         <!-- تبويب المكتبة -->
         <div class="spanel" id="panel-library">
           <div class="sec-label" data-i18n="tab_library">Library</div>
-
-          <!-- فلاتر النوع -->
+          <div class="model-card" id="modelCard"></div>
           <div class="lib-filters">
-            <button class="lib-filter-btn active" data-filter="all" onclick="setLibFilter('all')" data-i18n="lib_all">All</button>
-            <button class="lib-filter-btn" data-filter="images" onclick="setLibFilter('image')" data-i18n="lib_images">Images</button>
-            <button class="lib-filter-btn" data-filter="videos" onclick="setLibFilter('video')" data-i18n="lib_videos">Videos</button>
-            <button class="lib-filter-btn lib-clear-btn" onclick="clearLibrary()" data-i18n="lib_clear">Clear All</button>
+            <button class="lib-filter-btn active" data-filter="all"   onclick="setLibFilter('all')"   data-i18n="lib_all">All</button>
+            <button class="lib-filter-btn"        data-filter="image" onclick="setLibFilter('image')" data-i18n="lib_images">Images</button>
+            <button class="lib-filter-btn"        data-filter="video" onclick="setLibFilter('video')" data-i18n="lib_videos">Videos</button>
+            <button class="lib-filter-btn lib-refresh" onclick="loadLibrary(true);loadModelInfo()" data-i18n="lib_refresh">Refresh</button>
           </div>
-
-          <!-- شبكة الوسائط -->
           <div class="lib-grid" id="libraryGrid">
-            <div class="lib-empty" data-i18n="lib_empty">No captures yet. Start recording or take a snapshot.</div>
+            <div class="lib-empty" data-i18n="lib_empty">No reports yet.</div>
           </div>
         </div>
 
@@ -518,14 +497,14 @@
     </div>
   </div>
 
-  <!-- خلفية الشريط الجانبي على الجوال -->
-  <div class="mob-sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
-
   <!-- Toast -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- ملف JavaScript الرئيسي -->
+  <script src="config.js"></script>
+  <script src="lang.js"></script>
   <script src="app.js"></script>
+  <script src="library.js"></script>
 
 </body>
 </html>

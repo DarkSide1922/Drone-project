@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚁 DroneDJIJJ — دليل الاتصال</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --accent: #3b82f6;
+    --accent-light: #eff6ff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --red: #dc2626;
+    --yellow: #d97706;
+    --yellow-light: #fffbeb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 50%, #1e3a5f 100%);
+    color: #fff;
+    padding: 60px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.3) 0%, transparent 60%);
+  }
+
+  .hero-content { position: relative; max-width: 700px; margin: 0 auto; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(59,130,246,0.2);
+    border: 1px solid rgba(59,130,246,0.4);
+    border-radius: 20px; padding: 6px 16px;
+    font-size: .82rem; font-weight: 700;
+    letter-spacing: .02em;
+    color: #93c5fd; margin-bottom: 24px;
+  }
+
+  .hero h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800; line-height: 1.3; margin-bottom: 16px; }
+  .hero h1 span { color: #60a5fa; }
+  .hero p { font-size: 1.05rem; color: rgba(255,255,255,0.72); max-width: 500px; margin: 0 auto; }
+
+  .hero-drone {
+    font-size: 5rem; margin-bottom: 24px; display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-12px); }
+  }
+
+  /* ── Progress bar ── */
+  .progress-nav {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 12px 16px; display: flex; justify-content: flex-start; gap: 0;
+    position: sticky; top: 0; z-index: 50; overflow-x: auto;
+  }
+
+  .pstep { display: flex; align-items: center; gap: 0; cursor: pointer; flex-shrink: 0; }
+  .pstep:first-child { margin-inline-start: auto; }
+  .pstep:last-child  { margin-inline-end: auto; }
+
+  .pstep-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--border); color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .78rem; font-weight: 700; transition: all .3s; flex-shrink: 0;
+  }
+
+  .pstep-num.done { background: var(--green); color: #fff; }
+  .pstep-num.cur  { background: var(--accent); color: #fff; }
+
+  .pstep-label {
+    font-size: .72rem; color: var(--muted); white-space: nowrap;
+    padding: 0 10px; display: none;
+  }
+
+  @media (min-width: 1100px) { .pstep-label { display: block; } }
+
+  .pline { width: clamp(10px, 3vw, 32px); height: 2px; background: var(--border); flex-shrink: 0; }
+  .pline.done { background: var(--green); }
+
+  /* ── Main container ── */
+  .container {
+    max-width: 820px; margin: 0 auto;
+    padding: 32px 20px 80px;
+    display: flex; flex-direction: column; gap: 40px;
+  }
+
+  /* ── Section card ── */
+  .section-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .section-header {
+    background: linear-gradient(to left, var(--accent-light), var(--card));
+    border-bottom: 1px solid var(--border);
+    padding: 22px 28px;
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .section-num {
+    width: 40px; height: 40px; background: var(--accent);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 800; color: #fff; flex-shrink: 0;
+  }
+
+  .section-header h2 { font-size: 1.2rem; font-weight: 700; }
+  .section-header p  { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+
+  .section-body { padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+
+  /* ── Visual step ── */
+  .vstep { display: flex; gap: 18px; align-items: flex-start; }
+
+  .vstep-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0; border: 1px solid var(--border);
+  }
+
+  .vstep-icon.blue   { background: #eff6ff; }
+  .vstep-icon.green  { background: #f0fdf4; }
+  .vstep-icon.yellow { background: #fffbeb; }
+  .vstep-icon.purple { background: #faf5ff; }
+
+  .vstep-body h3 { font-size: .95rem; font-weight: 700; margin-bottom: 5px; }
+  .vstep-body p  { font-size: .88rem; color: var(--muted); line-height: 1.65; }
+
+  /* ── Diagram ── */
+  .diagram {
+    background: #f1f5f9; border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px 20px; text-align: center;
+  }
+
+  .diag-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; flex-wrap: wrap;
+  }
+
+  .diag-box {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 12px; padding: 14px 18px;
+    text-align: center; min-width: 100px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+
+  .diag-box.highlight { border-color: var(--accent); background: var(--accent-light); }
+  .diag-box .diag-icon { font-size: 2rem; margin-bottom: 6px; }
+  .diag-box .diag-name { font-size: .75rem; font-weight: 700; color: var(--text); }
+  .diag-box .diag-desc { font-size: .68rem; color: var(--muted); }
+
+  .diag-arrow { font-size: 1.5rem; color: var(--muted); }
+  .diag-label { font-size: .68rem; color: var(--muted); text-align: center; margin-top: 2px; }
+
+  /* ── App mockup ── */
+  .app-mock {
+    background: #0f0f0f; border-radius: 20px; padding: 20px;
+    max-width: 340px; margin: 0 auto;
+    border: 2px solid #333;
+    font-family: -apple-system, system-ui, sans-serif;
+    direction: ltr; text-align: left;
+  }
+
+  .app-top-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #222;
+  }
+
+  .app-top-bar span { font-size: .72rem; color: #888; }
+
+  .app-menu-btn {
+    background: rgba(255,255,255,0.1); border: none; border-radius: 8px;
+    width: 36px; height: 28px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; cursor: default;
+  }
+
+  .app-menu-btn span { display: block; width: 18px; height: 2px; background: #aaa; border-radius: 2px; }
+
+  .app-menu-label { font-size: .6rem; color: #888; text-align: center; margin-bottom: 8px; }
+
+  .menu-item {
+    background: #1a1a1a; border-radius: 10px; padding: 11px 14px;
+    margin-bottom: 8px; display: flex; align-items: center;
+    justify-content: space-between;
+  }
+
+  .menu-item.active { background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.4); }
+  .menu-item span   { font-size: .82rem; color: #ccc; }
+  .menu-item .arrow { color: #555; font-size: .9rem; }
+  .menu-item.active .arrow { color: #60a5fa; }
+
+  .rtmp-input-mock {
+    background: #111; border: 1px solid #333; border-radius: 8px;
+    padding: 10px 12px; font-size: .72rem; font-family: monospace;
+    color: #60a5fa; word-break: break-all; margin: 8px 0;
+  }
+
+  .mock-btn {
+    background: #3b82f6; border: none; border-radius: 8px; padding: 10px;
+    color: #fff; font-size: .82rem; font-weight: 700;
+    width: 100%; text-align: center; cursor: default; margin-top: 8px;
+  }
+
+  /* ── Code block ── */
+  .code-block {
+    background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+    padding: 14px 18px; font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: .88rem; color: #60a5fa; word-break: break-all;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; direction: ltr;
+  }
+
+  .code-block .label { color: #64748b; font-size: .72rem; display: block; margin-bottom: 4px; }
+
+  /* ── Info box ── */
+  .info-box {
+    border-radius: 12px; padding: 16px 18px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+
+  .info-box.tip     { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .info-box.warning { background: #fffbeb; border: 1px solid #fde68a; }
+  .info-box.info    { background: #eff6ff; border: 1px solid #bfdbfe; }
+
+  .info-box .ico { font-size: 1.3rem; flex-shrink: 0; }
+
+  .info-box h4 { font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
+  .info-box p  { font-size: .84rem; color: var(--muted); line-height: 1.6; }
+  .info-box.tip     h4 { color: var(--green); }
+  .info-box.warning h4 { color: var(--yellow); }
+  .info-box.info    h4 { color: var(--accent); }
+
+  /* ── Checklist ── */
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+
+  .check-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: #f8fafc;
+    border: 1px solid var(--border); border-radius: 10px; font-size: .9rem;
+  }
+
+  .check-circle {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: .75rem;
+    color: transparent; background: var(--card);
+  }
+
+  .check-item.done .check-circle {
+    border-color: var(--green); background: var(--green); color: #fff;
+  }
+
+  /* ── Passcode box ── */
+  .passcode-box {
+    background: #0f172a; border-radius: 14px;
+    padding: 22px; display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .pc-row {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 12px;
+  }
+
+  .pc-role { display: flex; align-items: center; gap: 10px; }
+
+  .pc-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .pc-dot.admin  { background: #a855f7; }
+  .pc-dot.viewer { background: #3b82f6; }
+
+  .pc-name { font-size: .88rem; font-weight: 600; color: #e2e8f0; }
+  .pc-desc { font-size: .72rem; color: #64748b; }
+
+  .pc-code {
+    font-family: monospace; font-size: .82rem;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; padding: 4px 10px;
+    color: #93c5fd; white-space: nowrap; direction: ltr;
+  }
+
+  /* ── Success footer ── */
+  .success-banner {
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    border: 1px solid #059669; border-radius: 20px;
+    padding: 32px; text-align: center; color: #fff;
+  }
+
+  .success-banner .big-check { font-size: 3rem; margin-bottom: 14px; }
+  .success-banner h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
+  .success-banner p  { font-size: .9rem; color: rgba(255,255,255,0.75); }
+
+  /* ── Table ── */
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { padding: 9px 14px; border: 1px solid var(--border); }
+  th { background: #f1f5f9; font-weight: 700; }
+  tr:nth-child(even) { background: #f8fafc; }
+
+  /* ── Responsive ── */
+  @media (max-width: 540px) {
+    .vstep { flex-direction: column; }
+    .diag-row { gap: 6px; }
+    .diag-arrow { font-size: 1rem; }
+  }
+
+  code { direction: ltr; unicode-bidi: isolate; display: inline-block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82em; background: #eef2f7; color: #0f172a; padding: 1px 7px; border-radius: 5px; max-width: 100%; overflow-wrap: anywhere; }
+
+  @media print {
+    .progress-nav { display: none; }
+    .section-card { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────── Hero ───────── -->
+<div class="hero">
+  <div class="hero-content">
+    <span class="hero-drone">🚁</span>
+    <div class="hero-badge">📖 دليل الإعداد — بدون خلفية تقنية</div>
+    <h1>كيفية توصيل طائرة<br><span>DJI Mini 3</span> بالموقع</h1>
+    <p>اتبع هذه الخطوات بالترتيب. لا تحتاج أي خبرة تقنية — فقط اتبع كل صورة وتعليمة.</p>
+  </div>
+</div>
+
+<!-- ───────── شريط التقدم ───────── -->
+<nav class="progress-nav">
+  <div class="pstep">
+    <div class="pstep-num done">1</div>
+    <span class="pstep-label">ما تحتاجه</span>
+  </div>
+  <div class="pline done"></div>
+  <div class="pstep">
+    <div class="pstep-num done">2</div>
+    <span class="pstep-label">كيف يعمل</span>
+  </div>
+  <div class="pline"></div>
+  <div class="pstep">
+    <div class="pstep-num">3</div>
+    <span class="pstep-label">إعداد الطائرة</span>
+  </div>
+  <div class="pline"></div>
+  <div class="pstep">
+    <div class="pstep-num">4</div>
+    <span class="pstep-label">فتح الموقع</span>
+  </div>
+  <div class="pline"></div>
+  <div class="pstep">
+    <div class="pstep-num">5</div>
+    <span class="pstep-label">اللقطة والتحليل</span>
+  </div>
+  <div class="pline"></div>
+  <div class="pstep">
+    <div class="pstep-num">6</div>
+    <span class="pstep-label">كلمات المرور</span>
+  </div>
+  <div class="pline"></div>
+  <div class="pstep">
+    <div class="pstep-num">7</div>
+    <span class="pstep-label">تم!</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- ═══════════════════════════════════════════════
+       الخطوة 1 — ما تحتاجه
+       ═══════════════════════════════════════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <h2>ما تحتاجه قبل البدء</h2>
+        <p>تأكد من أن هذه الأشياء كلها جاهزة لديك</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="checklist">
+        <div class="check-item done">
+          <div class="check-circle">✓</div>
+          <span>🚁 طائرة <strong>DJI Mini 3</strong> — مشحونة بالكامل</span>
+        </div>
+        <div class="check-item done">
+          <div class="check-circle">✓</div>
+          <span>🎮 جهاز التحكم <strong>RC-N1</strong> — الذي يُثبَّت فيه هاتفك</span>
+        </div>
+        <div class="check-item done">
+          <div class="check-circle">✓</div>
+          <span>📱 <strong>هاتفك الذكي</strong> (أندرويد أو آيفون) مع تطبيق <strong>DJI Fly</strong> مُثبَّتاً</span>
+        </div>
+        <div class="check-item done">
+          <div class="check-circle">✓</div>
+          <span>🔌 <strong>كابل USB</strong> لتوصيل الهاتف بجهاز التحكم RC-N1</span>
+        </div>
+        <div class="check-item done">
+          <div class="check-circle">✓</div>
+          <span>📶 <strong>بيانات الجوال</strong> مفعّلة على هاتفك (4G أو 5G)</span>
+        </div>
+        <div class="check-item done">
+          <div class="check-circle">✓</div>
+          <span>🌐 <strong>عنوان IP للخادم</strong> من فريق IT الخاص بك</span>
+        </div>
+      </div>
+
+      <div class="info-box tip">
+        <span class="ico">💡</span>
+        <div>
+          <h4>فحص سريع</h4>
+          <p>افتح أي موقع على هاتفك قبل البدء — إذا فتح الموقع، فبيانات الجوال تعمل. بث الطائرة يحتاج هذا الاتصال للوصول إلى الموقع.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       الخطوة 2 — كيف يعمل (مخطط بسيط)
+       ═══════════════════════════════════════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <h2>كيف يتصل كل شيء ببعض</h2>
+        <p>الفيديو يسافر: الطائرة ← الهاتف ← الإنترنت ← الموقع</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="diagram">
+        <div class="diag-row">
+          <div>
+            <div class="diag-box">
+              <div class="diag-icon">🚁</div>
+              <div class="diag-name">DJI Mini 3</div>
+              <div class="diag-desc">تسجّل الفيديو</div>
+            </div>
+          </div>
+          <div>
+            <div class="diag-arrow">←</div>
+            <div class="diag-label">إشارة<br>OcuSync</div>
+          </div>
+          <div>
+            <div class="diag-box">
+              <div class="diag-icon">🎮</div>
+              <div class="diag-name">RC-N1</div>
+              <div class="diag-desc">جهاز التحكم</div>
+            </div>
+          </div>
+          <div>
+            <div class="diag-arrow">←</div>
+            <div class="diag-label">كابل<br>USB</div>
+          </div>
+          <div>
+            <div class="diag-box">
+              <div class="diag-icon">📱</div>
+              <div class="diag-name">هاتفك</div>
+              <div class="diag-desc">تطبيق DJI Fly</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin:14px 0;font-size:1.8rem;color:#94a3b8">↓</div>
+        <div style="font-size:.72rem;color:#94a3b8;margin-bottom:14px">بيانات الجوال (4G/5G) — البث يسافر عبر الإنترنت</div>
+
+        <div class="diag-row">
+          <div>
+            <div class="diag-box highlight">
+              <div class="diag-icon">🖥️</div>
+              <div class="diag-name">خادم VPS</div>
+              <div class="diag-desc">يستقبل ويحوّل البث</div>
+            </div>
+          </div>
+          <div>
+            <div class="diag-arrow">←</div>
+          </div>
+          <div>
+            <div class="diag-box highlight">
+              <div class="diag-icon">🌐</div>
+              <div class="diag-name">الموقع</div>
+              <div class="diag-desc">يمكن للجميع المشاهدة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box info">
+        <span class="ico">📡</span>
+        <div>
+          <h4>لماذا أحتاج بيانات الجوال؟</h4>
+          <p>الطائرة تتحدث مع جهاز RC-N1 عبر إشارة لاسلكية (مثل اللاسلكي). هاتفك يأخذ هذا الفيديو ويرسله عبر الإنترنت باستخدام بيانات الجوال — بنفس طريقة إرسال فيديو على واتساب. بدون بيانات الجوال، لن يصل الفيديو إلى الموقع.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       الخطوة 3 — إعداد تطبيق DJI Fly
+       ═══════════════════════════════════════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <h2>إعداد تطبيق DJI Fly</h2>
+        <p>اضبط البث داخل التطبيق — يستغرق حوالي دقيقتين</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="vstep">
+        <div class="vstep-icon blue">🔋</div>
+        <div class="vstep-body">
+          <h3>شغّل طائرة DJI Mini 3</h3>
+          <p>اضغط زر التشغيل مرة واحدة، ثم اضغط مطوّلاً لمدة ثانيتين حتى تضيء الأضواء. انتظر حتى تتصل الطائرة بجهاز RC-N1 (ضوء جهاز التحكم يتحول إلى الأخضر).</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon blue">🔌</div>
+        <div class="vstep-body">
+          <h3>وصّل هاتفك بجهاز RC-N1</h3>
+          <p>أدخل كابل USB في أسفل جهاز التحكم RC-N1 وفي هاتفك. افتح تطبيق DJI Fly — يجب أن يتعرف على الطائرة تلقائياً.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon yellow">📱</div>
+        <div class="vstep-body">
+          <h3>اضغط على قائمة النقاط الثلاث "⋯"</h3>
+          <p>داخل DJI Fly، ابحث عن ثلاث نقاط في الزاوية العلوية اليمنى من الشاشة. اضغط عليها لفتح قائمة الإعدادات.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon blue">📡</div>
+        <div class="vstep-body">
+          <h3>اذهب إلى Transmission ← Live Streaming</h3>
+          <p>في قائمة الإعدادات، اضغط على <strong>Transmission</strong>، ثم اضغط على <strong>Live Streaming Platforms</strong>.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon green">🔗</div>
+        <div class="vstep-body">
+          <h3>اختر RTMP وأدخل العنوان</h3>
+          <p>اختر <strong>RTMP</strong> من القائمة. سيظهر مربع نص. أدخل العنوان الذي أعطاك إياه فريق IT:</p>
+        </div>
+      </div>
+
+      <!-- محاكاة شاشة التطبيق -->
+      <div class="app-mock">
+        <div class="app-top-bar">
+          <span>DJI Fly — Live Streaming</span>
+          <div class="app-menu-btn"><span></span><span></span><span></span></div>
+        </div>
+        <div class="app-menu-label">Select platform:</div>
+        <div class="menu-item"><span>YouTube</span><span class="arrow">›</span></div>
+        <div class="menu-item"><span>Facebook</span><span class="arrow">›</span></div>
+        <div class="menu-item active"><span>⬛ RTMP ← اضغط هنا</span><span class="arrow" style="color:#60a5fa">✓</span></div>
+        <div style="margin-top:16px;font-size:.72rem;color:#888;margin-bottom:4px">RTMP Address:</div>
+        <div class="rtmp-input-mock">rtmp://69.62.113.169:1935/live/drone</div>
+        <div style="font-size:.68rem;color:#555;margin-bottom:4px">أدخل هذا العنوان كما هو بالضبط في تطبيق DJI Fly</div>
+        <div class="mock-btn">▶ Start Live Stream</div>
+      </div>
+
+      <div class="info-box warning">
+        <span class="ico">⚠️</span>
+        <div>
+          <h4>مهم: لا تترك مسافات</h4>
+          <p>اكتب عنوان RTMP بالضبط كما هو موضح. بدون مسافات. بدون أحرف إضافية. إذا كان العنوان خاطئاً، لن يتصل البث. انسخه من فريق IT إن أمكن.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon green">▶️</div>
+        <div class="vstep-body">
+          <h3>اضغط "Start Live Stream"</h3>
+          <p>اضغط الزر. سيُظهر تطبيق DJI Fly مؤشراً صغيراً أن البث نشط. سيستقبل الموقع البث خلال 5 إلى 10 ثوانٍ.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       الخطوة 4 — فتح الموقع
+       ═══════════════════════════════════════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <h2>فتح موقع البث المباشر</h2>
+        <p>يعمل على أي متصفح — Chrome أو Safari أو Edge أو Firefox</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="vstep">
+        <div class="vstep-icon blue">🌐</div>
+        <div class="vstep-body">
+          <h3>افتح متصفحك وانتقل إلى الموقع</h3>
+          <p>اكتب عنوان الموقع في شريط العنوان في أعلى المتصفح:</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div>
+          <span class="label">عنوان الموقع (للمشاهدين):</span>
+          https://your-website-domain
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon blue">🔑</div>
+        <div class="vstep-body">
+          <h3>أدخل كلمة المرور</h3>
+          <p>تظهر شاشة تسجيل دخول. اكتب كلمة مرورك واضغط <strong>تسجيل الدخول</strong>. بعد الدخول يظهر بث الطائرة <strong>تلقائياً</strong> — المشاهد لا يحتاج إلى إدخال أي رابط أو إعداد.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon green">🛡️</div>
+        <div class="vstep-body">
+          <h3>المسؤول: اربط الطائرة مرة واحدة فقط</h3>
+          <p>سجّل الدخول بكلمة مرور <strong>المسؤول</strong>، وافتح تبويب <strong>الإعداد</strong>، ثم اكتب رابط البث التالي في خانة «رابط البث» واضغط <strong>اتصال</strong>. بعدها يرى <strong>كل المشاهدين</strong> هذا البث تلقائياً خلال نحو 8 ثوانٍ. وللإيقاف عن الجميع اضغط <strong>إيقاف</strong>.</p>
+          <p>💡 خانة <strong>«مفتاح البث»</strong> هي الكلمة في نهاية عنوان RTMP في تطبيق DJI Fly (مثل <code>drone</code>). إذا غيّرتها يتغيّر رابط البث تلقائياً (مثلاً <code>drone2</code> ← <code>…/hls/drone2.m3u8</code>)، فلا داعي لكتابة الرابط كاملاً من جديد.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div>
+          <span class="label">رابط البث (يدخله المسؤول فقط):</span>
+          https://your-stream-domain/hls/drone.m3u8
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon green">👀</div>
+        <div class="vstep-body">
+          <h3>شاهد البث!</h3>
+          <p>إذا كانت الطائرة تبث، يظهر الفيديو تلقائياً. ستظهر شارة حمراء <strong>LIVE / مباشر</strong> في الزاوية العلوية اليسرى من الفيديو.</p>
+        </div>
+      </div>
+
+      <div class="info-box info">
+        <span class="ico">🔒</span>
+        <div>
+          <h4>لوحة تحكم المسؤول</h4>
+          <p>المسؤول (Admin) يرى تبويبات: الإعداد، الإحصاء، المستخدمون، المكتبة. أما المشاهد فيرى الفيديو وتبويبَي <strong>الإحصاء</strong> و<strong>المكتبة</strong> فقط، ويستطيع التقاط لقطة وتقييم التقارير.</p>
+        </div>
+      </div>
+
+      <div class="info-box tip">
+        <span class="ico">📺</span>
+        <div>
+          <h4>لا يظهر الفيديو؟</h4>
+          <p>تأكد أن الطائرة تبث أولاً (الخطوة 3) وأن المسؤول ضغط <strong>اتصال</strong>. انتظر 10 إلى 15 ثانية وسيظهر الفيديو. إذا لم يظهر، اطلب من فريق IT فحص الاتصال.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       الخطوة 5 — اللقطة والتحليل بالذكاء الاصطناعي
+       ═══════════════════════════════════════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <h2>التقاط لقطة وتحليلها بالذكاء الاصطناعي</h2>
+        <p>متاح للمسؤول والمشاهد — التقارير تُحفظ في المكتبة ليراها الجميع</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="vstep">
+        <div class="vstep-icon blue">📸</div>
+        <div class="vstep-body">
+          <h3>اضغط «📸 التقاط وتحليل»</h3>
+          <p>الزر أسفل الفيديو (وفي الجوال أيضاً أيقونة الكاميرا فوق الفيديو). يُؤخذ الإطار الحالي من البث ويُرسل مباشرة إلى الذكاء الاصطناعي، مع الوقت وموقعك (GPS) إن سمحت به.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon green">🧠</div>
+        <div class="vstep-body">
+          <h3>اقرأ التقرير</h3>
+          <p>خلال بضع ثوانٍ تظهر نافذة <strong>تقرير الحادث</strong>: الصورة مع مربعات الكشف، عدد <strong>الأشخاص</strong> و<strong>المركبات</strong>، نوع الحادث، درجة الخطورة، نسبة الثقة، الملاحظات والإجراءات المقترحة. في صورة <strong>«الكشف»</strong> يحمل كل مربع اسم ما اكتُشف ونسبة الثقة (مثل <code>person 82%</code>): <span style="color:#e53935">الأحمر</span> للأشخاص، <span style="color:#3b82f6">الأزرق</span> للمركبات، و<span style="color:#f59e0b">البرتقالي</span> لمركبات متداخلة قد تعني تصادماً. يمكنك تحميل التقرير كملف نصي، وإضافة ملاحظات للمستجيبين.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon green">✍️</div>
+        <div class="vstep-body">
+          <h3>قيّم التقرير ليتعلّم الذكاء الاصطناعي</h3>
+          <p>اضغط <strong>✓ صحيح</strong> إذا كان التقرير سليماً، أو <strong>✗ يحتاج تصحيحاً</strong> ثم اكتب النوع والخطورة وعدد الأشخاص والمركبات الصحيحة واضغط <strong>إرسال التصحيح</strong>. التصحيحات هي الأكثر فائدة. يتحسّن النموذج مع كل تقييم.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon blue">📚</div>
+        <div class="vstep-body">
+          <h3>ابحث عن أي تقرير في «المكتبة»</h3>
+          <p>كل لقطة تُحفظ تلقائياً مع تقريرها على الخادم، وأي مستخدم يرى المكتبة ويفتح أي تقرير. بطاقة «حالة تعلّم الذكاء الاصطناعي» في أعلى المكتبة تُظهر عدد الأمثلة التي تعلّم منها. فقط المسؤول يستطيع <strong>إعادة التحليل</strong> أو <strong>الحذف</strong> أو <strong>تسجيل فيديو</strong> (يُرفع إلى المكتبة). إذا توقّف البث أثناء التسجيل يُنهى التسجيل ويُحفظ تلقائياً، فلا يضيع ما سُجّل.</p>
+        </div>
+      </div>
+
+      <div class="info-box warning">
+        <span class="ico">⚠️</span>
+        <div>
+          <h4>الذكاء الاصطناعي مساعد وليس حَكَماً</h4>
+          <p>راجع كل تقرير بنفسك قبل التصرف. في البداية تجيب قواعد مدمجة، ويبدأ النموذج بالتعلّم بعد <strong>8 تقييمات على الأقل</strong> بنوعين مختلفين أو أكثر من الحوادث. يحتاج إلى أمثلة كثيرة ومتنوعة ليصبح دقيقاً. ولا يُعلن الحريق أو الدخان تلقائياً — يظهر تنبيه «تحقق يدوياً» فقط.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       الخطوة 6 — كلمات المرور والصلاحيات
+       ═══════════════════════════════════════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div>
+        <h2>كلمات المرور وصلاحيات كل مستخدم</h2>
+        <p>مستويان من الوصول — لكل منهما صلاحيات مختلفة</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="passcode-box">
+        <div class="pc-row">
+          <div class="pc-role">
+            <div class="pc-dot admin"></div>
+            <div>
+              <div class="pc-name">🛡️ المسؤول (Admin)</div>
+              <div class="pc-desc">تحكم كامل — ربط الطائرة، تسجيل الفيديو، الحذف، وتغيير كلمات المرور</div>
+            </div>
+          </div>
+          <div class="pc-code">Admin@2025!</div>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,0.08)"></div>
+        <div class="pc-row">
+          <div class="pc-role">
+            <div class="pc-dot viewer"></div>
+            <div>
+              <div class="pc-name">👁️ المشاهد (Viewer)</div>
+              <div class="pc-desc">مشاهدة البث تلقائياً، التقاط لقطات، المكتبة والتقييم — بدون الإعدادات</div>
+            </div>
+          </div>
+          <div class="pc-code">View@2025</div>
+        </div>
+      </div>
+
+      <div class="info-box warning">
+        <span class="ico">🔐</span>
+        <div>
+          <h4>غيّر كلمات المرور فوراً!</h4>
+          <p>هذه كلمات المرور الافتراضية. يجب على المسؤول تسجيل الدخول وتغييرها فور الاستخدام الأول من تبويب "المستخدمون" (اكتب كلمة المرور الجديدة ثم اضغط <strong>حفظ</strong> أو <strong>Enter</strong>). كلمات المرور تُفحص وتُحفظ (مشفّرة) على الخادم، وبعد 10 محاولات خاطئة يُقفل الدخول بضع دقائق.</p>
+          <p>🚪 <strong>تغيير كلمة المرور يُخرج فوراً كل من دخل بالكلمة القديمة</strong> — مثلاً تغيير كلمة مرور المشاهد يُعيد جميع المشاهدين إلى شاشة الدخول برسالة «انتهت الجلسة». المسؤول الذي أجرى التغيير يبقى داخلاً. استخدم ذلك لسحب الوصول من أي شخص فوراً.</p>
+        </div>
+      </div>
+
+      <!-- جدول الصلاحيات -->
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:right">الميزة</th>
+              <th style="text-align:center">👁️ مشاهد</th>
+              <th style="text-align:center">🛡️ مسؤول</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>مشاهدة البث المباشر (يظهر تلقائياً)</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>عرض الإحصاء التفصيلي</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>التقاط لقطة وتحليلها بالذكاء الاصطناعي</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>عرض المكتبة وتحميل التقارير</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>تقييم / تصحيح تقرير الذكاء الاصطناعي</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>ربط الطائرة (إعداد رابط البث وإيقافه)</td>
+              <td style="text-align:center;color:var(--red)">❌</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>تسجيل فيديو ورفعه إلى المكتبة</td>
+              <td style="text-align:center;color:var(--red)">❌</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>إعادة التحليل وحذف عناصر المكتبة</td>
+              <td style="text-align:center;color:var(--red)">❌</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+            <tr>
+              <td>إدارة المستخدمين وتغيير كلمات المرور</td>
+              <td style="text-align:center;color:var(--red)">❌</td>
+              <td style="text-align:center;color:var(--green)">✅</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       الخطوة 7 — تم!
+       ═══════════════════════════════════════════════ -->
+  <div class="success-banner">
+    <div class="big-check">✅</div>
+    <h2>أحسنت! كل شيء جاهز</h2>
+    <p>إذا اتبعت جميع الخطوات، فطائرة DJI Mini 3 تبث الآن مباشرةً إلى الموقع.<br>
+    إذا واجهت أي مشكلة، تواصل مع فريق IT وأرهم ملف <strong>setup_guide.txt</strong>.</p>
+  </div>
+
+  <!-- مرجع سريع للمشاكل الشائعة -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-num">📌</div>
+      <div>
+        <h2>مرجع سريع — المشاكل الشائعة</h2>
+        <p>ماذا تفعل إذا حدث خطأ</p>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">❌</div>
+        <div class="vstep-body">
+          <h3>يظهر "No Feed / لا يوجد بث" على الموقع</h3>
+          <p>← تأكد أن DJI Fly يُظهر حالة "streaming" / بث نشط.<br>← تحقق من وجود بيانات جوال على هاتفك (جرب فتح جوجل).<br>← انتظر 15 ثانية بعد بدء البث.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">🔴</div>
+        <div class="vstep-body">
+          <h3>يقول DJI Fly "RTMP connection failed"</h3>
+          <p>← تحقق من عنوان RTMP مرة أخرى (بدون مسافات، IP صحيح).<br>← تأكد أن الخادم يعمل (اسأل فريق IT).<br>← جرّب إيقاف بيانات الجوال وتشغيلها مجدداً.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">🔒</div>
+        <div class="vstep-body">
+          <h3>كلمة المرور لا تعمل</h3>
+          <p>← كلمات المرور تفرّق بين الحروف الكبيرة والصغيرة: "Admin@2025!" تختلف عن "admin@2025!".<br>← اسأل المسؤول إذا تم تغيير كلمة المرور.<br>← إذا عدت فجأة إلى شاشة الدخول برسالة «انتهت الجلسة» فربما غيّر المسؤول كلمة المرور، أو مرّت 12 ساعة على دخولك.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">🐌</div>
+        <div class="vstep-body">
+          <h3>الفيديو متقطع أو بطيء</h3>
+          <p>← انتقل إلى منطقة بإشارة جوال أقوى.<br>← خفّض جودة البث في إعدادات DJI Fly (جرّب 720p).<br>← هذه مشكلة شبكة — ليست مشكلة في الطائرة.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">👁️</div>
+        <div class="vstep-body">
+          <h3>المشاهد لا يرى البث تلقائياً</h3>
+          <p>← تأكد أن المسؤول ضغط <strong>اتصال</strong> ولم يضغط <strong>إيقاف</strong>.<br>← انتظر نحو 8 ثوانٍ ثم حدّث الصفحة.<br>← تأكد أن الطائرة تبث فعلاً (الخطوة 3).</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">📸</div>
+        <div class="vstep-body">
+          <h3>اللقطة لا تعمل: «منع المتصفح قراءة إطار الفيديو»</h3>
+          <p>← هذه مسألة إعداد على الخادم: يجب على فريق IT إضافة <code>add_header Access-Control-Allow-Origin * always;</code> داخل <code>location /hls/</code> في كتلة HTTPS (انظر server/nginx_drone_https.conf) ثم <code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code>.</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">🧠</div>
+        <div class="vstep-body">
+          <h3>«تعذّر الوصول إلى الخادم» عند التحليل أو فتح المكتبة</h3>
+          <p>← واجهة التحليل (API) لا تعمل أو أن Nginx لا يمرّر /api/ إليها. اطلب من فريق IT تشغيل: <code>sudo systemctl status drone-api</code> والتأكد من وجود <code>location /api/</code> في إعداد Nginx (المنفذ 5050 يبقى مغلقاً عن الإنترنت).</p>
+        </div>
+      </div>
+
+      <div class="vstep">
+        <div class="vstep-icon" style="background:#fef2f2;border-color:#fecaca">⏳</div>
+        <div class="vstep-body">
+          <h3>«محاولات كثيرة — انتظر بضع دقائق»</h3>
+          <p>← أُدخلت كلمة مرور خاطئة 10 مرات. انتظر 5 دقائق ثم أعد المحاولة بكلمة المرور الصحيحة.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
